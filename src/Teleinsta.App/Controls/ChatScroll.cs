@@ -42,15 +42,24 @@ public static class ChatScroll
         var count = (viewer.TemplatedParent as ItemsControl)?.Items.Count ?? 0;
         var isAtBottom = viewer.VerticalOffset >= viewer.ScrollableHeight - 4;
 
-        // Heights are estimates while virtualizing and change during scrolling,
-        // so moving up always wins over staying at the end.
-        if (e.VerticalChange < 0 && !isAtBottom)
+        if (state.IsAtEnd && count != state.Count)
         {
-            state.IsAtEnd = false;
+            state.IsFollowing = true;
         }
-        else if (isAtBottom)
+
+        state.Count = count;
+
+        // Heights are estimates while virtualizing and change during scrolling,
+        // so moving up always wins over staying at the end. The exception is a new message:
+        // the list then corrects its estimates and may move up by itself.
+        if (isAtBottom)
         {
             state.IsAtEnd = true;
+            state.IsFollowing = false;
+        }
+        else if (e.VerticalChange < 0 && !state.IsFollowing)
+        {
+            state.IsAtEnd = false;
         }
 
         if (state.CountBeforeLoad is { } before && count > before && e.ExtentHeightChange > 0)
@@ -86,6 +95,12 @@ public static class ChatScroll
     private sealed class State
     {
         public bool IsAtEnd { get; set; } = true;
+
+        /// <summary>The number of messages at the last change.</summary>
+        public int Count { get; set; }
+
+        /// <summary>Set from a new message at the end until the end is reached again.</summary>
+        public bool IsFollowing { get; set; }
 
         /// <summary>Set while older messages are loading.</summary>
         public int? CountBeforeLoad { get; set; }

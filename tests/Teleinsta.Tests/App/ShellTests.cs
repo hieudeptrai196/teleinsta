@@ -10,6 +10,7 @@ using Teleinsta.App.Controls;
 using Teleinsta.App.Themes;
 using Teleinsta.App.ViewModels;
 using Teleinsta.Core;
+using Teleinsta.Providers;
 using Teleinsta.Providers.Link;
 
 namespace Teleinsta.Tests.App;
@@ -73,6 +74,44 @@ public class ShellTests
         var button = Find<Button>(row).First();
         button.Command.Execute(button.CommandParameter);
         Assert.Equal("c1", main.SelectedChat?.Id);
+        window.Close();
+    });
+
+    [Theory]
+    [InlineData("lark")]
+    [InlineData("slack")]
+    [InlineData("teams")]
+    [InlineData("telegram")]
+    [InlineData("whatsapp")]
+    [InlineData("zalo")]
+    public Task NewMessages_AreScrolledTo_UnlessReadingOlderOnes(string theme) => RunAsync(async () =>
+    {
+        // Its chat has pictures and long texts, so the list has to correct its guesses about heights.
+        using var main = await StartAsync(new FakeProvider(TimeProvider.System, TimeSpan.Zero));
+        var window = Show(theme, main);
+        main.OpenChatCommand.Execute(main.Chats.Single(c => c.Id == "linh"));
+        await SettleAsync(window, () => main.SelectedChat!.IsLoaded);
+        var viewer = Find<ScrollViewer>(window).Single(v => ChatScroll.GetLoadOlderCommand(v) is not null);
+        bool IsAtEnd() => viewer.VerticalOffset >= viewer.ScrollableHeight - 4;
+        async Task SendAsync(string text)
+        {
+            var before = main.SelectedChat!.Messages.Count;
+            main.SelectedChat.Draft = text;
+            main.SendCommand.Execute(null);
+            await SettleAsync(window, () => main.SelectedChat.Messages.Count == before + 2); // Mine and the answer.
+        }
+
+        Assert.True(IsAtEnd());
+        for (var i = 0; i < 3; i++)
+        {
+            await SendAsync($"tin {i}");
+            Assert.True(IsAtEnd(), $"after {i}: {viewer.VerticalOffset} of {viewer.ScrollableHeight}");
+        }
+
+        viewer.ScrollToVerticalOffset(viewer.VerticalOffset - 500);
+        await SettleAsync(window);
+        await SendAsync("tin cuối");
+        Assert.False(IsAtEnd());
         window.Close();
     });
 
@@ -201,7 +240,7 @@ public class ShellTests
         return result.Task;
     }
 
-    private static async Task<MainViewModel> StartAsync(Provider provider, ConnectionsViewModel? connections = null)
+    private static async Task<MainViewModel> StartAsync(IChatProvider provider, ConnectionsViewModel? connections = null)
     {
         var appearance = new AppearanceViewModel(() => new ThemeCatalog([], []), (_, _) => { }, new AppSettings(), _ => { });
         var main = new MainViewModel(provider, TimeProvider.System, appearance, new NoFiles(), connections);
