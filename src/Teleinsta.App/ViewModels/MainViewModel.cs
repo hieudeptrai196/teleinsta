@@ -23,6 +23,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private ChatFilter _filter;
     private bool _isSettingsOpen;
     private string? _notice;
+    private bool _canRestoreFromNotice;
     private bool _isLoadingOlder;
     private bool _isWindowActive = true;
     private string? _playingId;
@@ -57,6 +58,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (connections is not null)
         {
             connections.SignInNeeded += () => Notice = "Một tài khoản cần đăng nhập lại. Mở Cài đặt, chọn Kết nối tài khoản.";
+            connections.PropertyChanged += (_, e) =>
+            {
+                // With the settings closed, a problem would not be seen there.
+                if (e.PropertyName == nameof(connections.Problem) && connections.Problem is { } problem && !IsSettingsOpen)
+                {
+                    Notice = problem;
+                }
+            };
             _myAvatarPath = connections.MyAvatarPath;
             connections.PropertyChanged += (_, e) => MyAvatarPath = e.PropertyName == nameof(connections.MyAvatarPath) ? connections.MyAvatarPath : MyAvatarPath;
         }
@@ -75,6 +84,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         SetFilterCommand = new RelayCommand<ChatFilter>(f => Filter = f);
         ToggleSettingsCommand = new RelayCommand(() => IsSettingsOpen = !IsSettingsOpen);
         DismissNoticeCommand = new RelayCommand(() => Notice = null);
+        RestoreFromNoticeCommand = new RelayCommand(
+            () =>
+            {
+                Notice = null;
+                connections?.RestoreActiveCommand.Execute(null);
+            },
+            () => connections?.RestoreActiveCommand.CanExecute(null) == true);
         TestNotificationCommand = new RelayCommand(TestNotification);
     }
 
@@ -116,6 +132,9 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public RelayCommand<ChatFilter> SetFilterCommand { get; }
     public RelayCommand ToggleSettingsCommand { get; }
     public RelayCommand DismissNoticeCommand { get; }
+
+    /// <summary>Goes straight to entering the code, without the settings.</summary>
+    public RelayCommand RestoreFromNoticeCommand { get; }
 
     /// <summary>Shows a notification for an invented message, the way a real one would look.</summary>
     public RelayCommand TestNotificationCommand { get; }
@@ -194,7 +213,18 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public string? Notice
     {
         get => _notice;
-        set => Set(ref _notice, value);
+        set
+        {
+            CanRestoreFromNotice = false;
+            Set(ref _notice, value);
+        }
+    }
+
+    /// <summary>The notice is about missing older messages, so it offers to get them back.</summary>
+    public bool CanRestoreFromNotice
+    {
+        get => _canRestoreFromNotice;
+        private set => Set(ref _canRestoreFromNotice, value);
     }
 
     public async Task StartAsync()
@@ -380,7 +410,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             chat.IsLoaded = true;
             if (!chat.HasOlder && Connections is { LacksHistory: true })
             {
-                Notice = "Chưa có tin nhắn cũ của cuộc trò chuyện này. Mở Cài đặt, Kết nối tài khoản, rồi chọn Khôi phục tin cũ.";
+                Notice = "Chưa có tin nhắn cũ của cuộc trò chuyện này. Cần nhập mã để khôi phục.";
+                CanRestoreFromNotice = true;
             }
 
             chat.Refresh();

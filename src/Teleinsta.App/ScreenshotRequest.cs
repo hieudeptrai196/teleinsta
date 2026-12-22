@@ -9,8 +9,8 @@ using Teleinsta.App.ViewModels;
 
 namespace Teleinsta.App;
 
-/// <summary>Development only: --shot out.png --theme zalo [--dark] [--chat linh] [--size 1100x720] [--scale 1.5] [--settings] [--send text] [--up] [--toast] [--accounts] [--name An].</summary>
-internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark, string? Chat, Size Size, double Scale, bool Settings, string? Send, bool Up, bool Toast, bool Accounts, string? Name)
+/// <summary>Development only: --shot out.png --theme zalo [--dark] [--chat linh] [--size 1100x720] [--scale 1.5] [--settings] [--send text] [--up] [--toast] [--accounts] [--name An] [--notice].</summary>
+internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark, string? Chat, Size Size, double Scale, bool Settings, string? Send, bool Up, bool Toast, bool Accounts, string? Name, bool Notice)
 {
     public static ScreenshotRequest? Parse(string[] args)
     {
@@ -20,7 +20,7 @@ internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark,
                 output, Value("--theme") ?? "telegram", args.Contains("--dark"), Value("--chat"),
                 Size.Parse((Value("--size") ?? "1100x720").Replace('x', ',')),
                 double.Parse(Value("--scale") ?? "1", System.Globalization.CultureInfo.InvariantCulture),
-                args.Contains("--settings"), Value("--send"), args.Contains("--up"), args.Contains("--toast"), args.Contains("--accounts"), Value("--name"))
+                args.Contains("--settings"), Value("--send"), args.Contains("--up"), args.Contains("--toast"), args.Contains("--accounts"), Value("--name"), args.Contains("--notice"))
             : null;
     }
 

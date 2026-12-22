@@ -27,6 +27,8 @@
       </Border.Style>
       <StackPanel Orientation="Horizontal">
         <TextBlock Text="{Binding Notice}" Foreground="White" VerticalAlignment="Center" />
+        <Button Content="Khôi phục" Command="{Binding RestoreFromNoticeCommand}" Margin="16,0,-8,0" Padding="10,3"
+                Visibility="{Binding CanRestoreFromNotice, Converter={StaticResource Visible}}" />
         <Button Content="Đóng" Command="{Binding DismissNoticeCommand}" Margin="16,0,0,0" Padding="10,3" />
       </StackPanel>
     </Border>

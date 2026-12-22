@@ -120,7 +120,7 @@ Có bốn gói: `zalo`, `telegram`, `slack`, `teams`. Hai gói sau theo [kế ho
 **Nhận tin**
 - Bộ kết nối tự nối lại, tải phần bị lỡ và khử trùng tin. Nếu nó tắt đột ngột, app chạy lại có giãn cách.
 - Mở chat chỉ xóa số chưa đọc trên máy này. Người kia **không** thấy "đã xem". Bộ kết nối có thể tự báo "đã nhận".
-- Mở chat có ít tin thì tải thêm tin cũ ở phía sau; tin về muộn vẫn được hiện. Tin cũ của chat mã hóa cần mã PIN: nếu bỏ qua lúc đăng nhập, khôi phục sau ở Cài đặt, mục Kết nối tài khoản.
+- Mở chat có ít tin thì tải thêm tin cũ ở phía sau; tin về muộn vẫn được hiện. Tin cũ của chat mã hóa cần mã PIN: nếu bỏ qua lúc đăng nhập, khôi phục sau ở Cài đặt, mục Kết nối tài khoản, hoặc bấm Khôi phục trên thông báo khi mở một chat trống.
 - Tin của mình hiện "đã xem" khi mạng báo người kia đã đọc tới đó, hoặc khi người kia nhắn lại sau đó. Trong nhóm: chỉ cần một người đã đọc.
 - Lỗi được báo bằng chữ trung tính, không nhắc tên mạng ngoài màn hình kết nối.
 

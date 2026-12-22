@@ -161,14 +161,59 @@ public sealed class ConnectionTests : IAsyncDisposable
         Assert.True(connections.Items[0].CanRestore);
         main.OpenChatCommand.Execute(main.Chats[0]);
         await UntilAsync(() => main.Notice is not null); // An empty chat says why it is empty.
-        Assert.Contains("Khôi phục tin cũ", main.Notice, StringComparison.Ordinal);
+        Assert.True(main.CanRestoreFromNotice);
+        Assert.DoesNotContain("Mạng Một", main.Notice, StringComparison.Ordinal);
 
         _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true,"history":"restored"}]""";
-        connections.RestoreCommand.Execute(connections.Items[0]);
+        main.RestoreFromNoticeCommand.Execute(null);
         await UntilAsync(() => !connections.Items[0].CanRestore);
         Assert.Equal("one", restored?.Id);
+        Assert.Null(main.Notice);
+        Assert.False(main.IsSettingsOpen);
         await _script.SendAsync("""{"event":"state","data":{"network":"one","state":"CONNECTED","history":"available"}}""");
         await UntilAsync(() => connections.Items[0].CanRestore);
+    });
+
+    [Fact]
+    public Task RestoringFromTheNotice_SaysSoWhenItFails() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true,"history":"skipped"}]""";
+        _script.Results["messages"] = "[]";
+        await _link.StartAsync(_timeout);
+        var asked = 0;
+        var answer = new TaskCompletionSource();
+        var connections = new ConnectionsViewModel(
+            _link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true,
+            restore: _ =>
+            {
+                asked++;
+                return answer.Task;
+            });
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        main.OpenChatCommand.Execute(main.Chats[0]);
+        await UntilAsync(() => main.CanRestoreFromNotice);
+        main.RestoreFromNoticeCommand.Execute(null);
+        Assert.False(main.RestoreFromNoticeCommand.CanExecute(null)); // One window at a time.
+        Assert.Equal(1, asked);
+        answer.SetException(new IOException());
+        await UntilAsync(() => main.Notice is not null); // The settings are closed, so the problem would not be seen there.
+        Assert.False(main.CanRestoreFromNotice);
+    });
+
+    [Fact]
+    public Task OtherNotices_DoNotOfferToRestore() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true,"history":"skipped"}]""";
+        _script.Results["messages"] = "[]";
+        await _link.StartAsync(_timeout);
+        var connections = new ConnectionsViewModel(_link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true);
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        main.OpenChatCommand.Execute(main.Chats[0]);
+        await UntilAsync(() => main.CanRestoreFromNotice);
+        main.Notice = "Chuyện khác";
+        Assert.False(main.CanRestoreFromNotice);
     });
 
     [Fact]

@@ -110,6 +110,7 @@ public sealed class ConnectionsViewModel : ObservableObject
 
         UseCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => UseAsync(c)), () => !_isBusy);
         RestoreCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => RestoreAsync(c)), () => !_isBusy);
+        RestoreActiveCommand = new RelayCommand(() => RestoreCommand.Execute(Lacking), () => !_isBusy);
         ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen);
         ConnectCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => ConnectAsync(c)), () => !_isBusy);
         DisconnectCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => DisconnectAsync(c)), () => !_isBusy);
@@ -151,7 +152,12 @@ public sealed class ConnectionsViewModel : ObservableObject
     public RelayCommand<ConnectionViewModel> RestoreCommand { get; }
 
     /// <summary>The network in use lacks older messages.</summary>
-    public bool LacksHistory => Items.Any(i => i is { IsActive: true, CanRestore: true });
+    public bool LacksHistory => Lacking is not null;
+
+    /// <summary>The same as <see cref="RestoreCommand"/>, for the network in use.</summary>
+    public RelayCommand RestoreActiveCommand { get; }
+
+    private ConnectionViewModel? Lacking => Items.FirstOrDefault(i => i is { IsActive: true, CanRestore: true });
 
     /// <summary>Closed by default, so opening the settings does not name any network.</summary>
     public bool IsOpen

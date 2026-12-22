@@ -99,7 +99,7 @@ public partial class App : Application
         }
 
 #if DEBUG
-        if (shot is { Accounts: true })
+        if (shot is { Accounts: true } or { Notice: true })
         {
             connections = new ConnectionsViewModel(
                 new LinkProvider(() => throw new NotSupportedException(), "", "", TimeProvider.System),
