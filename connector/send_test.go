@@ -227,6 +227,31 @@ func TestMovesPicturesOutOfTheSharedFolder(t *testing.T) {
 	}
 }
 
+// One of the networks says nothing about a single person, only about everyone in a chat.
+func TestLostPicturesComeBackWithTheChat(t *testing.T) {
+	dir := tempDir(t)
+	net := &fakeNetwork{quiet: true}
+	c := open(t, dir, net.describe())
+	c.signIn()
+	net.client.receive("an", "m1", "an", time.Now(), text("alo"))
+	shows := func(face string) func(map[string]any) bool {
+		return func(m map[string]any) bool {
+			path, _ := m["avatar"].(string)
+			data, _ := os.ReadFile(path)
+			return string(data) == face
+		}
+	}
+	c.wait("chat", shows("face of an"))
+	c.wait("me", shows("face of self"))
+	c.close()
+	if err := os.RemoveAll(filepath.Join(dir, "media")); err != nil {
+		t.Fatal(err)
+	}
+	c = open(t, dir, (&fakeNetwork{quiet: true}).describe())
+	c.wait("chat", shows("face of an"))
+	c.wait("me", shows("face of self"))
+}
+
 func TestLostGroupPicturesComeBack(t *testing.T) {
 	dir := tempDir(t)
 	net := &fakeNetwork{}

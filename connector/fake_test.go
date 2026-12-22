@@ -27,6 +27,7 @@ type fakeNetwork struct {
 	bridge  *bridgev2.Bridge
 	client  *fakeClient
 	history int
+	quiet   bool          // people are only described along with a chat
 	slow    time.Duration // how long older messages take
 	skipped atomic.Bool   // encrypted history was not restored
 	missed  int           // messages that arrived while offline
@@ -190,17 +191,24 @@ func (c *fakeClient) HandleMatrixReadReceipt(context.Context, *bridgev2.MatrixRe
 	return nil
 }
 func (c *fakeClient) GetUserInfo(_ context.Context, ghost *bridgev2.Ghost) (*bridgev2.UserInfo, error) {
-	if ghost.Name != "" {
+	if ghost.Name != "" || c.net.quiet {
 		return nil, nil // Like the real one, which only answers for people it has no name for.
 	}
 	c.net.asked.Add(1)
+	return c.describe(ghost.ID), nil
+}
+func (c *fakeClient) describe(person networkid.UserID) *bridgev2.UserInfo {
 	names := map[networkid.UserID]string{"an": "An Nguyễn", "chi": "Chi Lê", "self": "Bình", "gone": "Instagram User"}
-	face := func(context.Context) ([]byte, error) { return c.net.face(ghost.ID), nil }
-	return &bridgev2.UserInfo{Name: ptr.Ptr(names[ghost.ID]), Avatar: &bridgev2.Avatar{ID: networkid.AvatarID(ghost.ID), Get: face}}, nil
+	face := func(context.Context) ([]byte, error) { return c.net.face(person), nil }
+	return &bridgev2.UserInfo{Name: ptr.Ptr(names[person]), Avatar: &bridgev2.Avatar{ID: networkid.AvatarID(person), Get: face}}
 }
 func (c *fakeClient) GetChatInfo(_ context.Context, portal *bridgev2.Portal) (*bridgev2.ChatInfo, error) {
 	member := func(id networkid.UserID) bridgev2.ChatMember {
-		return bridgev2.ChatMember{EventSender: c.sender(id), Membership: event.MembershipJoin}
+		m := bridgev2.ChatMember{EventSender: c.sender(id), Membership: event.MembershipJoin}
+		if c.net.quiet {
+			m.UserInfo = c.describe(id)
+		}
+		return m
 	}
 	if portal.ID == "plain" {
 		return &bridgev2.ChatInfo{Name: ptr.Ptr("Nhóm chưa có ảnh"), Type: ptr.Ptr(database.RoomTypeDefault), CanBackfill: true,

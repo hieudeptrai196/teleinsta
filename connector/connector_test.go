@@ -482,6 +482,8 @@ func TestHidesWhereSharedContentCameFrom(t *testing.T) {
 		{"post", "Xem nè https://www.instagram.com/p/abc123/?igsh=x", nil, "Xem nè", sharedName},
 		{"titled post", "Mèo ngủ\nhttps://www.instagram.com/reel/abc", map[string]any{"com.beeper.meta.full_post_title": "Mèo ngủ"}, "", "Mèo ngủ"},
 		{"short link", "https://fb.watch/xyz", nil, "", sharedName},
+		{"link text", "[](https://www.instagram.com/p/abc123/)", nil, "", sharedName},
+		{"titled link", "[Mèo ngủ](https://www.instagram.com/p/abc123/) nè", nil, "Mèo ngủ nè", sharedName},
 		{"unsupported", "Open Instagram to view", map[string]any{"fi.mau.unsupported": true}, unsupported, ""},
 	}
 	for _, tc := range cases {

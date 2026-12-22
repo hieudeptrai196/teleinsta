@@ -417,15 +417,16 @@ func (a *actor) SendMessage(ctx context.Context, roomID id.RoomID, kind event.Ty
 			eventID = a.host.GenerateDeterministicEventID(roomID, m.Room, m.ID, m.PartID)
 		}
 	}
+	if a.id == me && kind == event.EventMessage && !isEdit(c) {
+		// Answering from another device means everything before it was read. This comes first, because
+		// the chat can be reported from elsewhere as soon as the message is stored.
+		if err := a.host.store.markRead(ctx, string(roomID), "", ts); err != nil {
+			return nil, err
+		}
+	}
 	changed, err := a.host.apply(ctx, eventID, roomID, a.id, kind, c, ts)
 	if err != nil {
 		return nil, err
-	}
-	if a.id == me && kind == event.EventMessage && !isEdit(c) {
-		// Answering from another device means everything before it was read.
-		if err = a.host.store.markRead(ctx, string(roomID), "", ts); err != nil {
-			return nil, err
-		}
 	}
 	a.host.messageChanged(ctx, changed)
 	if a.id != me && a.id != bot && changed == string(eventID) {

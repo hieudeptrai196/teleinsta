@@ -50,7 +50,10 @@ func (s *service) startFilling() {
 				return
 			}
 			slices.SortFunc(chats, func(a, b chatDTO) int { return int(min(1, max(-1, b.LastActivity-a.LastActivity))) })
-			for _, chat := range chats {
+			for i, chat := range chats {
+				if i < 3 && s.store.avatarOf(ctx, s.host.myself(ctx)) == "" {
+					s.askChat(ctx, chat.ID) // Describes the user too.
+				}
 				s.fillChat(ctx, chat)
 			}
 		}
@@ -179,8 +182,11 @@ func (s *service) fillChat(ctx context.Context, chat chatDTO) {
 	if !missing {
 		return
 	}
-	if chat.IsGroup && chat.avatarURI == "" && s.askGroupPicture(ctx, chat.ID) {
-		return
+	if chat.IsGroup && chat.avatarURI == "" {
+		s.askChat(ctx, chat.ID)
+		if now, err := s.store.chats(ctx, chat.ID, time.Now().UnixMilli()); err == nil && len(now) == 1 && now[0].avatarURI != "" {
+			return
+		}
 	}
 	people, err := s.store.members(ctx, chat.ID)
 	if err != nil {
@@ -192,6 +198,9 @@ func (s *service) fillChat(ctx context.Context, chat chatDTO) {
 			break
 		}
 		s.askPicture(ctx, chat.ID, person)
+		if person != string(me) && s.store.avatarOf(ctx, person) == "" {
+			s.askChat(ctx, chat.ID)
+		}
 		if uri := s.store.avatarOf(ctx, person); uri != "" && person != string(me) {
 			faces = append(faces, uri)
 		}
@@ -212,7 +221,13 @@ func (s *service) fillOpenChat(ctx context.Context, chat string) {
 		if i == 20 {
 			break // Large groups fill up as people write.
 		}
-		found = s.askPicture(ctx, chat, person) || found
+		if person == string(me) || s.store.avatarOf(ctx, person) != "" {
+			continue
+		}
+		if !s.askPicture(ctx, chat, person) {
+			s.askChat(ctx, chat)
+		}
+		found = s.store.avatarOf(ctx, person) != "" || found
 	}
 	if !found {
 		return
@@ -226,25 +241,49 @@ func (s *service) fillOpenChat(ctx context.Context, chat string) {
 	}
 }
 
-// askGroupPicture asks the network for a group's own picture, at most once per start.
-func (s *service) askGroupPicture(ctx context.Context, chat string) (found bool) {
+// askChat asks the network to describe a chat, at most once per start. Some networks say nothing about
+// a single person, so this is the only way to get the pictures of the people in it, the user included.
+func (s *service) askChat(ctx context.Context, chat string) {
 	portal, err := s.bridge.GetPortalByMXID(ctx, id.RoomID(chat))
 	if err != nil || portal == nil {
-		return false
+		return
 	}
 	logins, err := s.bridge.GetUserLoginsInPortal(ctx, portal.PortalKey)
 	if err != nil || len(logins) == 0 || logins[0].BridgeState.GetPrevUnsent().StateEvent != status.StateConnected {
-		return false
+		return
 	}
 	if _, before := s.asked.LoadOrStore(chat, true); before {
-		return false
+		return
 	}
 	info, err := logins[0].Client.GetChatInfo(ctx, portal)
-	if err == nil && info != nil && info.Avatar != nil {
-		portal.UpdateInfo(ctx, &bridgev2.ChatInfo{Avatar: info.Avatar}, logins[0], nil, time.Time{})
+	if err != nil {
+		s.asked.Delete(chat) // The second round tries again.
+	} else if info != nil {
+		if info.Avatar != nil && portal.AvatarMXC == "" {
+			portal.UpdateInfo(ctx, &bridgev2.ChatInfo{Avatar: info.Avatar}, logins[0], nil, time.Time{})
+		}
+		if info.Members != nil {
+			for _, member := range info.Members.Members {
+				s.takePicture(ctx, member)
+			}
+			for _, member := range info.Members.MemberMap {
+				s.takePicture(ctx, member)
+			}
+		}
 	}
 	pause(ctx, pictureEvery)
-	return portal.AvatarMXC != ""
+}
+
+func (s *service) takePicture(ctx context.Context, member bridgev2.ChatMember) {
+	if member.UserInfo == nil || member.UserInfo.Avatar == nil || member.Sender == "" ||
+		s.store.avatarOf(ctx, string(s.host.FormatGhostMXID(member.Sender))) != "" {
+		return
+	}
+	if ghost, err := s.bridge.GetGhostByID(ctx, member.Sender); err == nil && ghost != nil {
+		// The library skips a picture it believes it has, but it is not here.
+		ghost.AvatarID, ghost.AvatarMXC, ghost.AvatarHash, ghost.AvatarSet = "", "", [32]byte{}, false
+		ghost.UpdateInfo(ctx, &bridgev2.UserInfo{Avatar: member.UserInfo.Avatar})
+	}
 }
 
 // askPicture asks the network for someone's picture if there is none, at most once per start.
@@ -285,7 +324,9 @@ func (s *service) askNetwork(ctx context.Context, login *bridgev2.UserLogin, gho
 		}
 		ghost.UpdateInfo(ctx, info)
 	}
-	pause(ctx, pictureEvery)
+	if err != nil || info != nil { // Otherwise nothing was asked.
+		pause(ctx, pictureEvery)
+	}
 	return s.store.avatarOf(ctx, person) != ""
 }
 

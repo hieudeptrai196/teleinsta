@@ -390,6 +390,7 @@ func (s *store) chats(ctx context.Context, onlyID string, now int64) ([]chatDTO,
 		}
 		var last content
 		_ = json.Unmarshal([]byte(raw), &last)
+		last.Text = tidy(last.Text) // Older versions stored what was left of links.
 		c.IsMuted = mutedUntil > now
 		c.Preview = preview(last)
 		c.PreviewIsMine = sender == string(me)
@@ -517,6 +518,7 @@ func (s *store) query(ctx context.Context, query string, args ...any) ([]message
 		if err = json.Unmarshal([]byte(raw), &c); err != nil {
 			return nil, err
 		}
+		c.Text = tidy(c.Text)
 		m.IsMine, m.senderID = sender == string(me), sender
 		m.Seen = m.Seen && m.IsMine
 		for i := range c.Attachments {

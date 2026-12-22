@@ -28,6 +28,11 @@ func neutralName(name string) string {
 	return name
 }
 
+// emptyLink is what remains of "[title](address)" without the address.
+var emptyLink = regexp.MustCompile(`\[([^\]\n]*)\]\(\s*\)`)
+
+func tidy(text string) string { return strings.TrimSpace(emptyLink.ReplaceAllString(text, "$1")) }
+
 func convert(c *event.MessageEventContent, extra map[string]any) content {
 	var out content
 	if c == nil {
@@ -52,7 +57,7 @@ func convert(c *event.MessageEventContent, extra map[string]any) content {
 
 	title, _ := extra["com.beeper.meta.full_post_title"].(string)
 	if stripped := sourceLink.ReplaceAllString(out.Text, ""); stripped != out.Text || title != "" {
-		out.Text = strings.TrimSpace(spaces.ReplaceAllString(stripped, " "))
+		out.Text = strings.TrimSpace(spaces.ReplaceAllString(tidy(stripped), " "))
 		if !hasMedia {
 			name := strings.TrimSpace(sourceLink.ReplaceAllString(title, ""))
 			if name == "" {
