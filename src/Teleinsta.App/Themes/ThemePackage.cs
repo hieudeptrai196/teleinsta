@@ -1,12 +1,14 @@
 namespace Teleinsta.App.Themes;
 
+/// <param name="Language">Of the words the app itself writes, such as "Today": vi or en.</param>
 public sealed record ThemeManifest(
     string Id,
     string Name,
     int ContractVersion,
     string WindowTitle,
     string Icon,
-    string NotificationStyle);
+    string NotificationStyle,
+    string Language = "vi");
 
 public sealed record ThemePackage(ThemeManifest Manifest, string Directory)
 {

@@ -9,8 +9,8 @@ using Teleinsta.App.ViewModels;
 
 namespace Teleinsta.App;
 
-/// <summary>Development only: --shot out.png --theme zalo [--dark] [--chat linh] [--size 1100x720] [--scale 1.5] [--settings] [--send text] [--up] [--toast] [--accounts].</summary>
-internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark, string? Chat, Size Size, double Scale, bool Settings, string? Send, bool Up, bool Toast, bool Accounts)
+/// <summary>Development only: --shot out.png --theme zalo [--dark] [--chat linh] [--size 1100x720] [--scale 1.5] [--settings] [--send text] [--up] [--toast] [--accounts] [--name An].</summary>
+internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark, string? Chat, Size Size, double Scale, bool Settings, string? Send, bool Up, bool Toast, bool Accounts, string? Name)
 {
     public static ScreenshotRequest? Parse(string[] args)
     {
@@ -20,7 +20,7 @@ internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark,
                 output, Value("--theme") ?? "telegram", args.Contains("--dark"), Value("--chat"),
                 Size.Parse((Value("--size") ?? "1100x720").Replace('x', ',')),
                 double.Parse(Value("--scale") ?? "1", System.Globalization.CultureInfo.InvariantCulture),
-                args.Contains("--settings"), Value("--send"), args.Contains("--up"), args.Contains("--toast"), args.Contains("--accounts"))
+                args.Contains("--settings"), Value("--send"), args.Contains("--up"), args.Contains("--toast"), args.Contains("--accounts"), Value("--name"))
             : null;
     }
 
@@ -45,6 +45,7 @@ internal sealed record ScreenshotRequest(string Output, string Theme, bool Dark,
         }
 
         main.MyAvatarPath = main.Chats.FirstOrDefault(c => c.IsGroup)?.AvatarPath;
+        main.Preferences.MyName = Name ?? "";
         main.Preferences.HotKeyText = "Ctrl+Alt+H: ẩn hoặc hiện nhanh mọi cửa sổ.";
         await Task.Delay(1200);
         if (Send is not null)

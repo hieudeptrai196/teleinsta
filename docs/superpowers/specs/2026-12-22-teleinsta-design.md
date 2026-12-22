@@ -5,11 +5,11 @@ Mục ghi *(đề xuất)* là do Claude chọn, chưa được người dùng x
 
 ## 1. Mục đích
 
-App Windows cá nhân để nhắn tin Messenger và Instagram. Người đứng cạnh nhìn vào màn hình phải tưởng đó là Zalo hoặc Telegram.
+App Windows cá nhân để nhắn tin Messenger và Instagram. Người đứng cạnh nhìn vào màn hình phải tưởng đó là Zalo, Telegram, Slack hoặc Microsoft Teams.
 
 ### Mục tiêu
 - Nhắn tin Messenger và Instagram cá nhân trong cùng một app; mỗi lúc chỉ hiện một mạng, chuyển trong Cài đặt.
-- Giao diện giống Zalo hoặc Telegram, đổi được khi app đang chạy.
+- Giao diện giống Zalo, Telegram, Slack hoặc Microsoft Teams, đổi được khi app đang chạy.
 - Thêm mạng nhắn tin mới (Threads, ...) mà không sửa lõi hay giao diện.
 - Thêm giao diện mới (Viber, ...) mà không sửa phần nhắn tin.
 - App native, nhẹ, dễ cài ở máy khác.
@@ -77,7 +77,10 @@ themes/<id>/
 - Gói có sẵn nằm cạnh app; gói tự thêm nằm trong `%AppData%\Teleinsta\themes`, không mất khi cập nhật.
 - XAML có thể chạy code, nên chỉ dùng gói tự làm hoặc tin tưởng.
 
-Bản đầu có hai gói: `zalo` và `telegram`.
+- `language` trong `theme.json` (`vi` hoặc `en`, mặc định `vi`) chọn ngôn ngữ cho các chữ do app tạo ra, như "Hôm nay".
+- Đổi giao diện thì bộ lọc danh sách trở về "tất cả", vì giao diện mới có thể không có nút lọc.
+
+Có bốn gói: `zalo`, `telegram`, `slack`, `teams`. Hai gói sau theo [kế hoạch riêng](2026-12-22-slack-teams-themes.md).
 
 ## 5. Những chỗ dễ lộ
 

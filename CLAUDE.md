@@ -1,12 +1,12 @@
 # Teleinsta
 
-App Windows native, dùng cá nhân: nhắn tin Messenger và Instagram dưới giao diện giống Zalo/Telegram.
+App Windows native, dùng cá nhân: nhắn tin Messenger và Instagram dưới giao diện giống Zalo, Telegram, Slack hoặc Teams.
 Bản thiết kế: `docs/superpowers/specs/2026-12-22-teleinsta-design.md`. Đọc trước khi thêm tính năng; nếu code và thiết kế mâu thuẫn, dừng lại hỏi.
 
 Trả lời người dùng bằng tiếng Việt, ít thuật ngữ.
 
 ## Trạng thái
-Đã làm xong cả 4 giai đoạn: nhận và gửi tin, ảnh đại diện, thông báo, khay hệ thống, phím ẩn nhanh, bộ cài. Tất cả đã thử với mạng giả; **gửi và nhận với tài khoản thật chưa được xác nhận**. Bộ cài chưa thử trên Windows sạch. Chưa kết nối tài khoản nào thì app hiện dữ liệu giả. Cập nhật mục này khi hoàn thành mỗi giai đoạn ở mục 9 của thiết kế.
+Đã làm xong cả 4 giai đoạn: nhận và gửi tin, ảnh đại diện, thông báo, khay hệ thống, phím ẩn nhanh, bộ cài. Tất cả đã thử với mạng giả; **gửi và nhận với tài khoản thật chưa được xác nhận**. Bộ cài chưa thử trên Windows sạch. Giao diện Slack và Teams dựng theo ảnh trên trang chính thức, chưa so với app thật. Chưa kết nối tài khoản nào thì app hiện dữ liệu giả. Cập nhật mục này khi hoàn thành mỗi giai đoạn ở mục 9 của thiết kế.
 
 ## Ba nguyên tắc không được phá
 1. **Không lộ nguồn.** Không tự hiện tên, logo hay tên miền của Instagram, Messenger, Facebook, Meta, Threads, Beeper trong giao diện, taskbar, thông báo. Ngoại lệ: tên mạng khi người dùng chủ động rê chuột vào tên chat, và màn hình kết nối.

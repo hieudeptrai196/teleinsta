@@ -78,6 +78,20 @@ public class ViewModelTests
         Assert.Same(open, Assert.Single(main.Chats, c => c.IsSelected));
     });
 
+    [Fact]
+    public Task SelectTheme_ShowsAllChatsAgain_BecauseTheNewOneMayHaveNoFilter() => OneThread.RunAsync(async () =>
+    {
+        var appearance = Appearance();
+        appearance.Start();
+        using var main = new MainViewModel(new FakeProvider(TimeProvider.System, TimeSpan.Zero), TimeProvider.System, appearance, new NoFiles());
+        await main.StartAsync();
+        main.Filter = ChatFilter.Groups;
+        appearance.IsDark = true;
+        Assert.Equal(ChatFilter.Groups, main.Filter);
+        appearance.SelectCommand.Execute(appearance.Themes[1]);
+        Assert.Equal(ChatFilter.All, main.Filter);
+    });
+
     [Theory]
     [InlineData(DeliveryState.Read, true, DeliveryState.Read)]
     [InlineData(DeliveryState.Failed, true, DeliveryState.Failed)]
@@ -148,5 +162,48 @@ public class ViewModelTests
         Assert.Equal("14:00", Labels.Clock(_now.AddHours(-1), _now));
         Assert.Equal("T2", Labels.Clock(_now.AddDays(-1), _now));
         Assert.Equal("KL", Labels.Initials("Khánh Linh"));
+    }
+
+    [Fact]
+    public void Labels_InEnglish_UseEnglishWords()
+    {
+        var english = LabelWords.For("en");
+        Assert.Equal("5 min", Labels.Relative(_now.AddMinutes(-5), _now, english));
+        Assert.Equal("Yesterday", Labels.Relative(_now.AddHours(-20), _now, english));
+        Assert.Equal("Mon", Labels.Clock(_now.AddDays(-1), _now, english));
+        Assert.Equal("Today", Labels.Day(_now, _now, english));
+        Assert.Equal("Friday, December 18", Labels.Day(_now.AddDays(-4), _now, english));
+    }
+
+    [Fact]
+    public Task SelectTheme_InAnotherLanguage_RewritesLoadedMessagesAndKeepsDraft() => OneThread.RunAsync(async () =>
+    {
+        var english = new ThemePackage(new ThemeManifest("b", "b", 1, "b", "", "", "en"), "");
+        var appearance = new AppearanceViewModel(() => new ThemeCatalog([Theme("a"), english], []), (_, _) => { }, new AppSettings("a"), _ => { });
+        appearance.Start();
+        using var main = new MainViewModel(new FakeProvider(TimeProvider.System, TimeSpan.Zero), TimeProvider.System, appearance, new NoFiles());
+        await main.StartAsync();
+        var chat = main.Chats.Single(c => c.Id == "long");
+        main.OpenChatCommand.Execute(chat);
+        chat.Timeline.Upsert(new Message("r", "long", "", true, TimeProvider.System.GetLocalNow(), "ok") { ReplyToId = chat.Messages[^1].Id });
+        chat.Refresh();
+        chat.Draft = "đang gõ dở";
+        Assert.Equal(("Bạn", "Hôm nay"), (chat.Messages[^1].ReplySender, chat.Messages[^1].DateLabel));
+        appearance.SelectCommand.Execute(english);
+        Assert.Equal(("You", "Today"), (chat.Messages[^1].ReplySender, chat.Messages[^1].DateLabel));
+        Assert.Equal("đang gõ dở", chat.Draft);
+        appearance.SelectCommand.Execute(appearance.Themes[0]);
+        Assert.Equal("Bạn", chat.Messages[^1].ReplySender);
+    });
+
+    [Fact]
+    public void MyName_IsSavedAndGivesInitials()
+    {
+        var saved = new AppSettings();
+        var preferences = new PreferencesViewModel(saved, s => saved = s);
+        Assert.Equal("", preferences.MyName);
+        preferences.MyName = "Minh Anh";
+        Assert.Equal("Minh Anh", saved.MyName);
+        Assert.Equal("MA", preferences.MyInitials);
     }
 }

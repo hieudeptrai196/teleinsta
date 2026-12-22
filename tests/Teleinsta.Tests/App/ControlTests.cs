@@ -7,6 +7,8 @@ using Teleinsta.App.Controls;
 
 namespace Teleinsta.Tests.App;
 
+// The emoji library keeps shared lists, so only one test at a time may draw.
+[Collection("Drawing")]
 public sealed class ControlTests
 {
     /// <summary>Drawn as text layers, emoji lose their colors on graphics cards, so they must be finished pictures.</summary>

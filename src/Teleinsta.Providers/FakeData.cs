@@ -54,6 +54,7 @@ internal static class FakeData
         [
             In("Thảo Vy", 1500, "Mình gửi bạn toàn bộ nội dung trao đổi hôm nay: thứ nhất là lịch giao hàng dời sang thứ năm; thứ hai là bên kho cần xác nhận số lượng trước mười giờ sáng; thứ ba là hóa đơn sẽ xuất sau khi hai bên ký biên bản. Nếu có gì thay đổi bạn báo mình sớm để mình còn sắp xếp lại với bên vận chuyển nhé, cảm ơn bạn nhiều!"),
             Me(1490, "Mình nhận được rồi, cảm ơn bạn") with { State = DeliveryState.Failed },
+            Me(1470, "Mai mình gửi lại danh sách nhé") with { State = DeliveryState.Unknown },
         ]);
         yield return Build(new Chat("tuan", "Anh Tuấn", _instagram, false, now), now, [Me(3000, "Chúc mừng sinh nhật nha 🎉")]);
         yield return Build(new Chat("hoa", "Thu Hoà", _messenger, false, now), now, [In("Thu Hoà", 4400, "Cảm ơn bạn nhiều nhé")]);

@@ -5,6 +5,8 @@ using Teleinsta.App.Themes;
 
 namespace Teleinsta.Tests.App;
 
+// The emoji library keeps shared lists, so only one test at a time may draw.
+[Collection("Drawing")]
 public sealed class ThemeTests : IDisposable
 {
     private static readonly string _builtIn = Path.Combine(AppContext.BaseDirectory, "themes");
@@ -19,7 +21,7 @@ public sealed class ThemeTests : IDisposable
     {
         var catalog = ThemeCatalog.Scan(_builtIn);
         Assert.Empty(catalog.Problems);
-        Assert.Equal(["telegram", "zalo"], catalog.Packages.Select(p => p.Id));
+        Assert.Equal(["slack", "teams", "telegram", "zalo"], catalog.Packages.Select(p => p.Id).Order());
         foreach (var package in catalog.Packages)
         {
             ThemeLoader.Load(package, dark);
@@ -52,10 +54,11 @@ public sealed class ThemeTests : IDisposable
         Edit(Copy("renamed"), "theme.json", "\"id\": \"renamed\"", "\"id\": \"other\"");
         Edit(Copy("incomplete"), "theme.json", "\"icon\"", "\"nothing\"");
         File.Delete(Path.Combine(Copy("missing"), "Layout.xaml"));
+        Edit(Copy("language"), "theme.json", "\"contractVersion\": 1", "\"contractVersion\": 1, \"language\": \"xx\"");
         Copy("good");
         var catalog = ThemeCatalog.Scan(_temp);
         Assert.Equal(["good"], catalog.Packages.Select(p => p.Id));
-        Assert.Equal(["incomplete", "missing", "old", "renamed"], catalog.Problems.Select(p => p.Package));
+        Assert.Equal(["incomplete", "language", "missing", "old", "renamed"], catalog.Problems.Select(p => p.Package));
     }
 
     [Fact]

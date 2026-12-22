@@ -10,6 +10,7 @@ public sealed class ChatViewModel(Chat chat, TimeProvider clock) : ObservableObj
     private bool _isSelected;
     private string _draft = "";
     private MessageViewModel? _replyTarget;
+    private LabelWords _words = LabelWords.Vietnamese;
 
     public Chat Chat
     {
@@ -18,6 +19,20 @@ public sealed class ChatViewModel(Chat chat, TimeProvider clock) : ObservableObj
         {
             _chat = value;
             Raise("");
+        }
+    }
+
+    /// <summary>Follows the language of the current theme.</summary>
+    public LabelWords Words
+    {
+        get => _words;
+        set
+        {
+            if (Set(ref _words, value))
+            {
+                Refresh();
+                RefreshTimes();
+            }
         }
     }
 
@@ -51,8 +66,8 @@ public sealed class ChatViewModel(Chat chat, TimeProvider clock) : ObservableObj
     public int UnreadCount => Chat.UnreadCount;
     public string UnreadBadge => Chat.UnreadCount > 99 ? "99+" : $"{Chat.UnreadCount}";
     public string ShortUnreadBadge => Chat.UnreadCount > 5 ? "5+" : $"{Chat.UnreadCount}";
-    public string ClockText => Labels.Clock(Chat.LastActivity, clock.GetLocalNow());
-    public string RelativeText => Labels.Relative(Chat.LastActivity, clock.GetLocalNow());
+    public string ClockText => Labels.Clock(Chat.LastActivity, clock.GetLocalNow(), Words);
+    public string RelativeText => Labels.Relative(Chat.LastActivity, clock.GetLocalNow(), Words);
 
     /// <summary>For the tooltip only: themes must not show it unless the user points at the chat name.</summary>
     public string NetworkName => Chat.Network.Name;
@@ -78,7 +93,7 @@ public sealed class ChatViewModel(Chat chat, TimeProvider clock) : ObservableObj
     /// <summary>Applies timeline changes in place, so scrolling and unchanged messages stay put.</summary>
     public void Refresh()
     {
-        var wanted = MessageViewModel.Create(Timeline.Messages, IsGroup, Title, clock.GetLocalNow(), AvatarPath);
+        var wanted = MessageViewModel.Create(Timeline.Messages, IsGroup, Title, clock.GetLocalNow(), AvatarPath, Words);
         var wantedIds = wanted.Select(m => m.Id).ToHashSet();
         for (var i = Messages.Count - 1; i >= 0; i--)
         {

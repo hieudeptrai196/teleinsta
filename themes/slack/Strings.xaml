@@ -1,0 +1,28 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib">
+  <s:String x:Key="Search" xml:space="preserve">Search</s:String>
+  <s:String x:Key="Placeholder" xml:space="preserve">Message </s:String>
+  <s:String x:Key="PickChat" xml:space="preserve">Pick a conversation to get started</s:String>
+  <s:String x:Key="NoMessages" xml:space="preserve">This is the very beginning of your conversation</s:String>
+  <s:String x:Key="Me" xml:space="preserve">You</s:String>
+  <s:String x:Key="Reply" xml:space="preserve">Reply</s:String>
+  <s:String x:Key="React" xml:space="preserve">React with ❤</s:String>
+  <s:String x:Key="ReactMore" xml:space="preserve">More reactions</s:String>
+  <s:String x:Key="SaveFile" xml:space="preserve">Download...</s:String>
+  <s:String x:Key="NotSent" xml:space="preserve">Couldn’t send this message</s:String>
+  <s:String x:Key="NotSure" xml:space="preserve">Not sure if this message was sent</s:String>
+  <s:String x:Key="Sending" xml:space="preserve">Sending…</s:String>
+  <s:String x:Key="Shared" xml:space="preserve">Shared link</s:String>
+  <s:String x:Key="Channels" xml:space="preserve">Channels</s:String>
+  <s:String x:Key="Direct" xml:space="preserve">Direct messages</s:String>
+  <s:String x:Key="Unreads" xml:space="preserve">Unreads</s:String>
+  <s:String x:Key="Drafts" xml:space="preserve">Drafts &amp; sent</s:String>
+  <s:String x:Key="Home" xml:space="preserve">Home</s:String>
+  <s:String x:Key="DMs" xml:space="preserve">DMs</s:String>
+  <s:String x:Key="Activity" xml:space="preserve">Activity</s:String>
+  <s:String x:Key="Later" xml:space="preserve">Later</s:String>
+  <s:String x:Key="More" xml:space="preserve">More</s:String>
+  <s:String x:Key="Workspace" xml:space="preserve">Workspace</s:String>
+  <s:String x:Key="Messages" xml:space="preserve">Messages</s:String>
+  <s:String x:Key="Files" xml:space="preserve">Files</s:String>
+  <s:String x:Key="Attach" xml:space="preserve">Attach a file</s:String>
+</ResourceDictionary>

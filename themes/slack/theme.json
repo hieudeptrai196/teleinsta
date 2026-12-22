@@ -1,0 +1,9 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "contractVersion": 1,
+  "windowTitle": "Slack",
+  "icon": "assets/app.ico",
+  "notificationStyle": "slack",
+  "language": "en"
+}

@@ -9,7 +9,8 @@ public sealed record AppSettings(
     bool ShowNotifications = true,
     bool HideNotificationText = false,
     bool TrayExplained = false,
-    string? Network = null);
+    string? Network = null,
+    string? MyName = null);
 
 public sealed class SettingsStore(string path)
 {

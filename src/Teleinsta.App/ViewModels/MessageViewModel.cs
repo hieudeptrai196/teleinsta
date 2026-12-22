@@ -50,8 +50,9 @@ public sealed record MessageViewModel
     public bool ShowSender => IsGroupChat && !IsMine && IsFirstInRun;
     public bool HasMyReaction => Reactions.Any(r => r.IsMine);
 
-    public static IReadOnlyList<MessageViewModel> Create(IReadOnlyList<Message> messages, bool isGroup, string chatTitle, DateTimeOffset now, string? chatAvatar = null)
+    public static IReadOnlyList<MessageViewModel> Create(IReadOnlyList<Message> messages, bool isGroup, string chatTitle, DateTimeOffset now, string? chatAvatar = null, LabelWords? words = null)
     {
+        words ??= LabelWords.Vietnamese;
         var byId = messages.ToDictionary(m => m.Id);
         // Seeing a message means having seen the ones before it, even if only the newest is marked.
         var lastSeen = messages.Select((m, i) => m is { IsMine: true, State: DeliveryState.Read } ? i : -1).DefaultIfEmpty(-1).Max();
@@ -74,12 +75,12 @@ public sealed record MessageViewModel
                 SenderAvatarPath = message.SenderAvatarPath ?? (isGroup || message.IsMine ? null : chatAvatar),
                 IsFirstInRun = !SameRun(previous, message),
                 IsLastInRun = !SameRun(message, next),
-                DateLabel = previous?.SentAt.Date == message.SentAt.Date ? null : Labels.Day(message.SentAt, now),
+                DateLabel = previous?.SentAt.Date == message.SentAt.Date ? null : Labels.Day(message.SentAt, now, words),
                 TimeText = message.SentAt.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture),
                 State = i < lastSeen && message is { IsMine: true, State: DeliveryState.Sent } ? DeliveryState.Read : message.State,
                 IsNewest = next is null,
-                ReplySender = original is null ? null : original.IsMine ? "Bạn" : original.SenderName,
-                ReplyText = message.ReplyToId is null ? null : original is null ? "Tin nhắn trước đó" : Summary(original),
+                ReplySender = original is null ? null : original.IsMine ? words.You : original.SenderName,
+                ReplyText = message.ReplyToId is null ? null : original is null ? words.EarlierMessage : Summary(original, words),
                 Attachments = new([.. message.Attachments.Select(ToViewModel)]),
                 Reactions = new(message.Reactions),
                 Mentions = new(message.Mentions),
@@ -89,14 +90,14 @@ public sealed record MessageViewModel
         return result;
     }
 
-    public static string Summary(Message message) =>
-        message.Text.Length > 0 ? message.Text : message.Attachments is [var first, ..] ? Describe(first) : "";
+    public static string Summary(Message message, LabelWords? words = null) =>
+        message.Text.Length > 0 ? message.Text : message.Attachments is [var first, ..] ? Describe(first, words ?? LabelWords.Vietnamese) : "";
 
-    private static string Describe(Attachment attachment) => attachment.Kind switch
+    private static string Describe(Attachment attachment, LabelWords words) => attachment.Kind switch
     {
-        AttachmentKind.Image => "Hình ảnh",
-        AttachmentKind.Voice => "Tin nhắn thoại",
-        AttachmentKind.Video => "Video",
+        AttachmentKind.Image => words.Photo,
+        AttachmentKind.Voice => words.Voice,
+        AttachmentKind.Video => words.Video,
         _ => attachment.Name,
     };
 

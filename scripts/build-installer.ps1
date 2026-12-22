@@ -34,7 +34,7 @@ try {
 
     dotnet publish "$root\src\Teleinsta.App" -c Release -r win-x64 --self-contained true -p:DebugType=none -p:SatelliteResourceLanguages=en -o $app --nologo -v quiet
     if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
-    foreach ($needed in 'Teleinsta.App.exe', 'connector\teleinsta-link.exe', 'connector\LICENSE.txt', 'themes\zalo\theme.json', 'themes\telegram\theme.json') {
+    foreach ($needed in 'Teleinsta.App.exe', 'connector\teleinsta-link.exe', 'connector\LICENSE.txt', 'themes\zalo\theme.json', 'themes\telegram\theme.json', 'themes\teams\theme.json', 'themes\slack\theme.json') {
         if (-not (Test-Path -LiteralPath (Join-Path $app $needed))) { throw "missing in the package: $needed" }
     }
     # The connector's license asks for its source to go with it.

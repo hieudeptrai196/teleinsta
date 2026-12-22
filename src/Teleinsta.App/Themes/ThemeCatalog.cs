@@ -1,5 +1,6 @@
 using System.IO;
 using System.Text.Json;
+using Teleinsta.App.ViewModels;
 
 namespace Teleinsta.App.Themes;
 
@@ -67,6 +68,11 @@ public sealed record ThemeCatalog(IReadOnlyList<ThemePackage> Packages, IReadOnl
         if (manifest.ContractVersion != ContractVersion)
         {
             throw new ThemeLoadException($"Giao diện dành cho phiên bản {manifest.ContractVersion}, app đang dùng phiên bản {ContractVersion}.");
+        }
+
+        if (!LabelWords.IsKnown(manifest.Language))
+        {
+            throw new ThemeLoadException($"App chưa có ngôn ngữ {manifest.Language}.");
         }
 
         return new ThemePackage(manifest, directory);

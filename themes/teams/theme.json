@@ -1,0 +1,8 @@
+{
+  "id": "teams",
+  "name": "Microsoft Teams",
+  "contractVersion": 1,
+  "windowTitle": "Microsoft Teams",
+  "icon": "assets/app.ico",
+  "notificationStyle": "teams"
+}

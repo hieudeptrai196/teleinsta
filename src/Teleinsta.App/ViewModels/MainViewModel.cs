@@ -35,6 +35,23 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         _files = files;
         _sender = new MessageSender(provider, clock, TimeSpan.FromSeconds(90));
         Appearance = appearance;
+        var themeId = appearance.Current?.Id;
+        appearance.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(appearance.Current))
+            {
+                if (themeId != appearance.Current?.Id)
+                {
+                    themeId = appearance.Current?.Id;
+                    Filter = ChatFilter.All; // The new theme may have no way to change it back.
+                }
+
+                foreach (var chat in _all.Values)
+                {
+                    chat.Words = Words;
+                }
+            }
+        };
         Connections = connections;
         Preferences = preferences ?? new PreferencesViewModel(new AppSettings(), _ => { });
         if (connections is not null)
@@ -62,6 +79,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
 
     public AppearanceViewModel Appearance { get; }
+
+    private LabelWords Words => LabelWords.For(Appearance.Current?.Manifest.Language);
 
     /// <summary>For the settings panel only: it names the networks, so themes must not show it.</summary>
     public ConnectionsViewModel? Connections { get; }
@@ -182,7 +201,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         foreach (var chat in await _provider.GetChatsAsync(_closing.Token))
         {
-            _all[chat.Id] = new ChatViewModel(chat, _clock);
+            _all[chat.Id] = new ChatViewModel(chat, _clock) { Words = Words };
         }
 
         RefreshChats();
@@ -291,7 +310,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var text = MessageViewModel.Summary(message);
+        var text = MessageViewModel.Summary(message, Words);
         Notify(chat.Id, chat.Title, chat.IsGroup ? $"{message.SenderName}: {text}" : text, chat.AvatarPath);
     }
 
@@ -307,7 +326,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         var app = Appearance.Current?.Manifest.WindowTitle ?? "";
         Announced?.Invoke(Preferences.HideNotificationText
-            ? new NotificationViewModel(chatId, app, "Bạn có tin nhắn mới", Labels.Initials(app), 0, null, app)
+            ? new NotificationViewModel(chatId, app, Words.NewMessage, Labels.Initials(app), 0, null, app)
             : new NotificationViewModel(chatId, title, text, Labels.Initials(title), Labels.ColorIndex(title), avatarPath, app));
     }
 
@@ -324,7 +343,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         else
         {
-            existing = _all[chat.Id] = new ChatViewModel(chat, _clock);
+            existing = _all[chat.Id] = new ChatViewModel(chat, _clock) { Words = Words };
         }
 
         if (existing == SelectedChat && existing.HasUnread && IsWindowActive)

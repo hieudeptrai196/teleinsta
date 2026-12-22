@@ -55,6 +55,14 @@
           <Button Style="{StaticResource Row}" Content="Thử thông báo" Command="{Binding TestNotificationCommand}"
                   IsEnabled="{Binding Preferences.ShowNotifications}" Foreground="{DynamicResource AccentBrush}"
                   HorizontalAlignment="Left" Margin="-12,4,0,-6" />
+          <DockPanel Margin="0,10,0,0">
+            <TextBlock Text="Tên của tôi" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <TextBox Text="{Binding Preferences.MyName, UpdateSourceTrigger=PropertyChanged, Delay=400}" MaxLength="60" Padding="6,4"
+                     Background="{DynamicResource HoverBrush}" BorderBrush="{DynamicResource DividerBrush}"
+                     Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}" />
+          </DockPanel>
+          <TextBlock Text="Chỉ lưu trên máy này, dùng cho giao diện có hiện tên cạnh tin của bạn." TextWrapping="Wrap" FontSize="12"
+                     Margin="0,4,0,0" Foreground="{DynamicResource MutedTextBrush}" />
           <TextBlock Text="{Binding Preferences.HotKeyText}" TextWrapping="Wrap" FontSize="12" Margin="0,10,0,0"
                      Foreground="{DynamicResource MutedTextBrush}" />
         </StackPanel>
