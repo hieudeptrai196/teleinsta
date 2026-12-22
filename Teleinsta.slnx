@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Teleinsta.App/Teleinsta.App.csproj" />
+    <Project Path="src/Teleinsta.Core/Teleinsta.Core.csproj" />
+    <Project Path="src/Teleinsta.Providers/Teleinsta.Providers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Teleinsta.Tests/Teleinsta.Tests.csproj" />
+  </Folder>
+</Solution>

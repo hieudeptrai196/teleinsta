@@ -1,0 +1,34 @@
+<Window x:Class="Teleinsta.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="clr-namespace:Teleinsta.App"
+        Width="1100" Height="720" MinWidth="720" MinHeight="480"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        FontFamily="Segoe UI" FontSize="13"
+        Background="{DynamicResource PanelBrush}"
+        Foreground="{DynamicResource TextBrush}">
+  <Window.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible" />
+  </Window.Resources>
+  <Grid x:Name="Root" Background="{DynamicResource PanelBrush}">
+    <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource ShellTemplate}" Focusable="False" />
+    <app:SettingsPanel Visibility="{Binding IsSettingsOpen, Converter={StaticResource Visible}}" />
+    <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24" Padding="16,10" CornerRadius="8" Background="#E6323232">
+      <Border.Style>
+        <Style TargetType="Border">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Notice}" Value="{x:Null}">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </Border.Style>
+      <StackPanel Orientation="Horizontal">
+        <TextBlock Text="{Binding Notice}" Foreground="White" VerticalAlignment="Center" />
+        <Button Content="Đóng" Command="{Binding DismissNoticeCommand}" Margin="16,0,0,0" Padding="10,3" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

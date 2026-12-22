@@ -1,0 +1,8 @@
+{
+  "id": "zalo",
+  "name": "Zalo",
+  "contractVersion": 1,
+  "windowTitle": "Zalo",
+  "icon": "assets/app.ico",
+  "notificationStyle": "zalo"
+}

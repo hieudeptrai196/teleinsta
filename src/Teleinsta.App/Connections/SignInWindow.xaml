@@ -1,0 +1,24 @@
+<Window x:Class="Teleinsta.App.Connections.SignInWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:web="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Kết nối tài khoản" Width="980" Height="760" MinWidth="520" MinHeight="480"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White" Foreground="#222"
+        FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#F3F4F6" Padding="14,9">
+      <StackPanel>
+        <TextBlock x:Name="Address" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+        <TextBlock Foreground="#555" FontSize="12" Margin="0,2,0,0" TextWrapping="Wrap"
+                   Text="Bạn tự đăng nhập trên trang thật. Ứng dụng không đọc và không lưu mật khẩu, chỉ giữ phiên đăng nhập đã mã hóa trên máy này." />
+      </StackPanel>
+    </Border>
+    <Grid>
+      <web:WebView2 x:Name="Browser" Visibility="Collapsed" />
+      <StackPanel x:Name="Message" Width="420" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" TextAlignment="Center" FontSize="15" />
+        <StackPanel x:Name="Answers" Margin="0,18,0,0" />
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</Window>

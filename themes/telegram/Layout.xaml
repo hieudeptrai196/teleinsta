@@ -1,0 +1,457 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:s="clr-namespace:System;assembly=mscorlib"
+                    xmlns:c="clr-namespace:Teleinsta.App.Controls;assembly=Teleinsta.App">
+  <s:Double x:Key="CaptionHeight">24</s:Double>
+  <FontFamily x:Key="UiFont">./assets/#Open Sans, Segoe UI</FontFamily>
+  <BooleanToVisibilityConverter x:Key="Visible" />
+  <c:LocalImageConverter x:Key="LocalImage" />
+  <c:LocalImageConverter x:Key="Avatar" DecodeWidth="96" />
+  <c:SameConverter x:Key="Same" />
+
+  <ImageBrush x:Key="I.menu" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/menu.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.list-sent" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/list-sent.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.list-read" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/list-read.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.pinned" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/pinned.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.sending" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/sending.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.sent" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/sent.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.read" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/read.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.attach" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/attach.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.record" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/record.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.send" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/send.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.smile" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/smile.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.search" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/search.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.call" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/call.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.group-call" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/group-call.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.profile" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/profile.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.dots" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/dots.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.cancel" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/cancel.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.document" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/document.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.play" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/play.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.pause" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/pause.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.win-min" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/win-min.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.win-max" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/win-max.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.win-close" Stretch="None" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/win-close.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+  <ImageBrush x:Key="I.tail" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality"><ImageBrush.ImageSource><BitmapImage UriSource="assets/icons/tail.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+
+  <!-- Content is the icon's shape; Foreground is its color. -->
+  <Style x:Key="IconButton" TargetType="ButtonBase">
+    <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ButtonBase">
+          <Grid Background="Transparent">
+            <Ellipse x:Name="Ripple" Width="40" Height="40" Fill="{DynamicResource HoverBrush}" Visibility="Collapsed" />
+            <Rectangle x:Name="Shape" Fill="{TemplateBinding Foreground}" OpacityMask="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" />
+          </Grid>
+          <ControlTemplate.Triggers>
+            <MultiTrigger><MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /><Condition Property="Tag" Value="{x:Null}" /></MultiTrigger.Conditions><Setter TargetName="Shape" Property="Fill" Value="{DynamicResource IconHoverBrush}" /></MultiTrigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Ripple" Property="Visibility" Value="Visible" /></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="CaptionButton" TargetType="Button">
+    <Setter Property="Width" Value="36" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid x:Name="Back" Background="Transparent"><Rectangle x:Name="Shape" Fill="{DynamicResource CaptionTextBrush}" OpacityMask="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" /></Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource CaptionHoverBrush}" /></Trigger>
+            <MultiTrigger>
+              <MultiTrigger.Conditions><Condition Property="IsMouseOver" Value="True" /><Condition Property="Tag" Value="Close" /></MultiTrigger.Conditions>
+              <Setter TargetName="Back" Property="Background" Value="#E81123" />
+              <Setter TargetName="Shape" Property="Fill" Value="White" />
+            </MultiTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <DataTemplate x:Key="CaptionButtons">
+    <StackPanel Orientation="Horizontal">
+      <Button Style="{StaticResource CaptionButton}" Content="{StaticResource I.win-min}" Command="{x:Static SystemCommands.MinimizeWindowCommand}" />
+      <Button Style="{StaticResource CaptionButton}" Content="{StaticResource I.win-max}" Command="{x:Static SystemCommands.MaximizeWindowCommand}" />
+      <Button Style="{StaticResource CaptionButton}" Content="{StaticResource I.win-close}" Tag="Close" Command="{x:Static SystemCommands.CloseWindowCommand}" />
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- The bar shows only while the pointer is over its list. -->
+  <Style TargetType="ScrollBar">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="MinWidth" Value="10" />
+    <Setter Property="Margin" Value="-10,0,0,0" />
+    <Setter Property="Opacity" Value="0" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.Thumb>
+              <Thumb MinHeight="24"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="Transparent"><Border Background="{DynamicResource ScrollBrush}" CornerRadius="2" Margin="3" /></Border></ControlTemplate></Thumb.Template></Thumb>
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+      <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" Value="True"><Setter Property="Opacity" Value="1" /></DataTrigger>
+    </Style.Triggers>
+  </Style>
+  <Style x:Key="PlainTextBox" TargetType="TextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource TextBrush}" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" /></ControlTemplate></Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ContextMenu">
+    <Setter Property="FontFamily" Value="{StaticResource UiFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+      <Border Margin="8" Padding="0,5" CornerRadius="6" Background="{DynamicResource PanelBrush}"><Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.3" /></Border.Effect><ItemsPresenter /></Border>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+      <Grid>
+        <Border x:Name="Back" Background="Transparent" Padding="17,7,30,8" MinWidth="60"><ContentPresenter ContentSource="Header" /></Border>
+        <Path x:Name="Arrow" Data="M0,0 L4,4 L0,8" Stroke="{DynamicResource MutedTextBrush}" StrokeThickness="1.4" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,12,0" Visibility="Collapsed" />
+        <Popup x:Name="PART_Popup" Placement="Right" AllowsTransparency="True" Focusable="False" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}">
+          <Border Margin="8" Padding="0,5" CornerRadius="6" Background="{DynamicResource PanelBrush}"><Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.3" /></Border.Effect><ItemsPresenter /></Border>
+        </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+        <Trigger Property="HasItems" Value="True"><Setter TargetName="Arrow" Property="Visibility" Value="Visible" /></Trigger>
+        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Back" Property="Opacity" Value="0.5" /></Trigger>
+      </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
+
+  <c:IndexedBrushConverter x:Key="PersonBrush">
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF845E" /><GradientStop Color="#D45246" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FEBB5B" /><GradientStop Color="#F68136" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#B694F9" /><GradientStop Color="#6C61DF" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#9AD164" /><GradientStop Color="#46BA43" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5BCBE3" /><GradientStop Color="#359AD4" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#5CAFFA" /><GradientStop Color="#408ACF" Offset="1" /></LinearGradientBrush>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FF8AAC" /><GradientStop Color="#D95574" Offset="1" /></LinearGradientBrush>
+  </c:IndexedBrushConverter>
+  <c:IndexedBrushConverter x:Key="NameOnLight"><SolidColorBrush Color="#C03D33" /><SolidColorBrush Color="#CE671B" /><SolidColorBrush Color="#8544D6" /><SolidColorBrush Color="#4FAD2D" /><SolidColorBrush Color="#2996AD" /><SolidColorBrush Color="#168ACD" /><SolidColorBrush Color="#CD4073" /></c:IndexedBrushConverter>
+  <c:IndexedBrushConverter x:Key="NameOnDark"><SolidColorBrush Color="#FB6169" /><SolidColorBrush Color="#FAA357" /><SolidColorBrush Color="#B48BF2" /><SolidColorBrush Color="#85DE85" /><SolidColorBrush Color="#62D4E3" /><SolidColorBrush Color="#65BDF3" /><SolidColorBrush Color="#FF5694" /></c:IndexedBrushConverter>
+
+  <Style x:Key="FileCircle" TargetType="Ellipse">
+    <Setter Property="Fill" Value="{DynamicResource InFileBrush}" />
+    <Style.Triggers><DataTrigger Binding="{Binding DataContext.IsMine, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True"><Setter Property="Fill" Value="{DynamicResource OutFileBrush}" /></DataTrigger></Style.Triggers>
+  </Style>
+  <Style x:Key="FileInfo" TargetType="TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource InTimeBrush}" />
+    <Style.Triggers><DataTrigger Binding="{Binding DataContext.IsMine, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True"><Setter Property="Foreground" Value="{DynamicResource OutTimeBrush}" /></DataTrigger></Style.Triggers>
+  </Style>
+  <Style x:Key="Wave" TargetType="Path">
+    <Setter Property="Stroke" Value="{DynamicResource InWaveBrush}" />
+    <Style.Triggers><DataTrigger Binding="{Binding DataContext.IsMine, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True"><Setter Property="Stroke" Value="{DynamicResource OutWaveBrush}" /></DataTrigger></Style.Triggers>
+  </Style>
+
+  <DataTemplate x:Key="FileCard">
+    <StackPanel Orientation="Horizontal" MinWidth="246" Margin="0,2,0,6">
+      <Grid Width="44" Height="44"><Ellipse Style="{StaticResource FileCircle}" /><Rectangle  Width="32" Height="32" OpacityMask="{StaticResource I.document}" Fill="{DynamicResource FileIconBrush}" /></Grid>
+      <StackPanel Margin="11,2,0,0" MaxWidth="260"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding SizeText}" Style="{StaticResource FileInfo}" Margin="0,4,0,0" /></StackPanel>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="VideoCard">
+    <StackPanel Orientation="Horizontal" MinWidth="246" Margin="0,2,0,6">
+      <Grid Width="44" Height="44"><Ellipse Style="{StaticResource FileCircle}" /><Rectangle  Width="32" Height="32" OpacityMask="{StaticResource I.play}" Fill="{DynamicResource FileIconBrush}" /></Grid>
+      <StackPanel Margin="11,2,0,0" MaxWidth="260"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{Binding SizeText}" Style="{StaticResource FileInfo}" Margin="0,4,0,0" /></StackPanel>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="VoiceCard">
+    <StackPanel Orientation="Horizontal" MinWidth="246" Margin="0,2,0,6">
+      <Grid Width="44" Height="44"><Ellipse Style="{StaticResource FileCircle}" /><Rectangle x:Name="Play" Width="32" Height="32" OpacityMask="{StaticResource I.play}" Fill="{DynamicResource FileIconBrush}" /></Grid>
+      <StackPanel Margin="11,2,0,0" MaxWidth="260"><Path Style="{StaticResource Wave}" StrokeThickness="2" Height="17" HorizontalAlignment="Left" SnapsToDevicePixels="False" Data="M1,17V14M4,17V14M7,17V13M10,17V12M13,17V10M16,17V3M19,17V3M22,17V9M25,17V12M28,17V14M31,17V14M34,17V14M37,17V13M40,17V12M43,17V8M46,17V0M49,17V4M52,17V9M55,17V12M58,17V14M61,17V14M64,17V14M67,17V11M70,17V7M73,17V2M76,17V7M79,17V6M82,17V9M85,17V13M88,17V14M91,17V14M94,17V14M97,17V10M100,17V7M103,17V5M106,17V5M109,17V3M112,17V10M115,17V12M118,17V14M121,17V14M124,17V14M127,17V12M130,17V10M133,17V9M136,17V5M139,17V4M142,17V13" /><TextBlock Text="{Binding DurationText}" Style="{StaticResource FileInfo}" Margin="0,4,0,0" /></StackPanel>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Value="True">
+        <DataTrigger.Binding><MultiBinding Converter="{StaticResource Same}"><Binding Path="Id" /><Binding Path="DataContext.PlayingId" RelativeSource="{RelativeSource AncestorType=Window}" /></MultiBinding></DataTrigger.Binding>
+        <Setter TargetName="Play" Property="OpacityMask" Value="{StaticResource I.pause}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="SharedCard">
+    <StackPanel Orientation="Horizontal" MinWidth="246" Margin="0,2,0,6">
+      <Grid Width="44" Height="44"><Ellipse Style="{StaticResource FileCircle}" /><Rectangle  Width="32" Height="32" OpacityMask="{StaticResource I.document}" Fill="{DynamicResource FileIconBrush}" /></Grid>
+      <StackPanel Margin="11,2,0,0" MaxWidth="260"><TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock Text="{DynamicResource Shared}" Style="{StaticResource FileInfo}" Margin="0,4,0,0" /></StackPanel>
+    </StackPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="ImageCard">
+    <Grid HorizontalAlignment="Left">
+      <Border x:Name="Mask" CornerRadius="16" Background="White" />
+      <Image Source="{Binding LocalPath, Converter={StaticResource LocalImage}}" MaxWidth="430" MaxHeight="430" MinWidth="100" RenderOptions.BitmapScalingMode="HighQuality">
+        <Image.OpacityMask><VisualBrush Visual="{Binding ElementName=Mask}" /></Image.OpacityMask>
+      </Image>
+    </Grid>
+  </DataTemplate>
+  <DataTemplate x:Key="Attachment">
+    <Button Command="{Binding DataContext.OpenAttachmentCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+            Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Left" Focusable="False" Cursor="Hand">
+    <Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter /></Border></ControlTemplate></Button.Template>
+    <ContentControl Content="{Binding}" Focusable="False">
+      <ContentControl.Style>
+        <Style TargetType="ContentControl">
+          <Setter Property="ContentTemplate" Value="{StaticResource FileCard}" />
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="Image"><Setter Property="ContentTemplate" Value="{StaticResource ImageCard}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="Video"><Setter Property="ContentTemplate" Value="{StaticResource VideoCard}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="Voice"><Setter Property="ContentTemplate" Value="{StaticResource VoiceCard}" /></DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="SharedPost"><Setter Property="ContentTemplate" Value="{StaticResource SharedCard}" /></DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </ContentControl.Style>
+    </ContentControl>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ChatRow">
+    <Grid Height="62">
+      <Grid Width="46" Height="46" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="10,8,0,0"><Ellipse Fill="{Binding ColorIndex, Converter={StaticResource PersonBrush}}" /><TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="SemiBold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center" /><Ellipse><Ellipse.Fill><ImageBrush Stretch="UniformToFill" ImageSource="{Binding AvatarPath, Converter={StaticResource Avatar}}" /></Ellipse.Fill></Ellipse></Grid>
+      <Ellipse Width="14" Height="14" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="44,42,0,0" StrokeThickness="2" Visibility="{Binding IsOnline, Converter={StaticResource Visible}}"><Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{DynamicResource OnlineBrush}" /><Setter Property="Stroke" Value="{DynamicResource PanelBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" Value="True"><Setter Property="Stroke" Value="{DynamicResource HoverBrush}" /></DataTrigger><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Fill" Value="{DynamicResource SelectedTextBrush}" /><Setter Property="Stroke" Value="{DynamicResource SelectedBrush}" /></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse>
+      <DockPanel Margin="68,10,10,0" VerticalAlignment="Top">
+        <TextBlock DockPanel.Dock="Right" Text="{Binding ClockText}" Margin="5,0,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DateBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        <Grid DockPanel.Dock="Right" Margin="5,0,0,0" Visibility="{Binding PreviewIsMine, Converter={StaticResource Visible}}"><Rectangle><Rectangle.Style><Style TargetType="Rectangle"><Setter Property="Fill" Value="{DynamicResource ListTickBrush}" /><Setter Property="Width" Value="12" /><Setter Property="Height" Value="10" /><Setter Property="OpacityMask" Value="{StaticResource I.list-sent}" /><Style.Triggers><DataTrigger Binding="{Binding PreviewState}" Value="Read"><Setter Property="Width" Value="17" /><Setter Property="OpacityMask" Value="{StaticResource I.list-read}" /></DataTrigger><DataTrigger Binding="{Binding PreviewState}" Value="Sending"><Setter Property="Width" Value="11" /><Setter Property="Height" Value="11" /><Setter Property="OpacityMask" Value="{StaticResource I.sending}" /></DataTrigger><DataTrigger Binding="{Binding PreviewState}" Value="Failed"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger><DataTrigger Binding="{Binding PreviewState}" Value="Unknown"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Fill" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></Rectangle.Style></Rectangle></Grid>
+        <TextBlock c:EmojiText.Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource NameBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+      </DockPanel>
+      <DockPanel Margin="68,33,10,0" VerticalAlignment="Top" Height="20">
+        <Grid DockPanel.Dock="Right">
+          <Border CornerRadius="9.5" Height="19" MinWidth="19" Padding="5,0" Margin="5,0,0,0" Visibility="{Binding HasUnread, Converter={StaticResource Visible}}"><TextBlock Text="{Binding UnreadBadge}" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource BadgeTextBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SelectedBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource BadgeBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsMuted}" Value="True"><Setter Property="Background" Value="{DynamicResource MutedBadgeBrush}" /></DataTrigger><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></Border.Style></Border>
+          <Rectangle Width="20" Height="20" Margin="5,0,0,0" OpacityMask="{StaticResource I.pinned}"><Rectangle.Style><Style TargetType="Rectangle"><Setter Property="Fill" Value="{DynamicResource MutedBadgeBrush}" /><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsPinned}" Value="True" /><Condition Binding="{Binding HasUnread}" Value="False" /></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible" /></MultiDataTrigger><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Fill" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></Rectangle.Style></Rectangle>
+        </Grid>
+        <Grid DockPanel.Dock="Left" Visibility="{Binding IsGroup, Converter={StaticResource Visible}}"><TextBlock Text="{DynamicResource You}" VerticalAlignment="Center" Visibility="{Binding PreviewIsMine, Converter={StaticResource Visible}}"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource LinkBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
+        <TextBlock c:EmojiText.Text="{Binding Preview}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource PreviewBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+      </DockPanel>
+    </Grid>
+  </DataTemplate>
+
+  <DataTemplate x:Key="MessageRow">
+    <StackPanel>
+      <Border HorizontalAlignment="Center" CornerRadius="12.5" Padding="12,3,12,4" Margin="10,10,10,2" Background="{DynamicResource DatePillBrush}"><TextBlock Text="{Binding DateLabel}" Foreground="{DynamicResource DatePillTextBrush}" FontWeight="SemiBold" /><Border.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{Binding DateLabel}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Border.Style></Border>
+      <Grid x:Name="Row" Background="Transparent" Margin="16,2,16,0" Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=Window}}">
+      <Grid.ContextMenu>
+        <ContextMenu DataContext="{Binding PlacementTarget, RelativeSource={RelativeSource Self}}">
+          <MenuItem Header="{DynamicResource Reply}" Command="{Binding Tag.ReplyCommand}" CommandParameter="{Binding DataContext}" />
+          <MenuItem Header="{DynamicResource React}" Command="{Binding Tag.ReactCommand}" CommandParameter="{Binding DataContext}" />
+          <MenuItem Header="{DynamicResource ReactMore}">
+            <MenuItem Command="{Binding Tag.ReactWith[❤️]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="❤️" FontSize="16" /></MenuItem.Header></MenuItem>
+            <MenuItem Command="{Binding Tag.ReactWith[😂]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="😂" FontSize="16" /></MenuItem.Header></MenuItem>
+            <MenuItem Command="{Binding Tag.ReactWith[😮]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="😮" FontSize="16" /></MenuItem.Header></MenuItem>
+            <MenuItem Command="{Binding Tag.ReactWith[😢]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="😢" FontSize="16" /></MenuItem.Header></MenuItem>
+            <MenuItem Command="{Binding Tag.ReactWith[😡]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="😡" FontSize="16" /></MenuItem.Header></MenuItem>
+            <MenuItem Command="{Binding Tag.ReactWith[👍]}" CommandParameter="{Binding DataContext}"><MenuItem.Header><TextBlock c:EmojiText.Text="👍" FontSize="16" /></MenuItem.Header></MenuItem>
+          </MenuItem>
+          <MenuItem Header="{DynamicResource SaveFile}" Command="{Binding Tag.SaveAttachmentCommand}" CommandParameter="{Binding DataContext.File}" Visibility="{Binding DataContext.HasFile, Converter={StaticResource Visible}}" />
+        </ContextMenu>
+      </Grid.ContextMenu>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid x:Name="AvatarSlot" Width="40" VerticalAlignment="Bottom" Visibility="{Binding IsGroupChat, Converter={StaticResource Visible}}">
+        <Grid HorizontalAlignment="Left" Visibility="{Binding IsLastInRun, Converter={StaticResource Visible}}"><Grid Width="33" Height="33" ><Ellipse Fill="{Binding SenderColorIndex, Converter={StaticResource PersonBrush}}" /><TextBlock Text="{Binding SenderInitials}" Foreground="White" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" /><Ellipse><Ellipse.Fill><ImageBrush Stretch="UniformToFill" ImageSource="{Binding SenderAvatarPath, Converter={StaticResource Avatar}}" /></Ellipse.Fill></Ellipse></Grid></Grid>
+      </Grid>
+      <Grid x:Name="BubbleBox" Grid.Column="1" HorizontalAlignment="Left" MaxWidth="430">
+        <Rectangle x:Name="Tail" Width="6" Height="10" Margin="-6,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Bottom" OpacityMask="{StaticResource I.tail}" Fill="{DynamicResource InBubbleBrush}" Visibility="{Binding IsLastInRun, Converter={StaticResource Visible}}" />
+        <Border x:Name="Shadow" CornerRadius="6,16,16,6" Margin="0,2,0,-1" Background="{DynamicResource InShadowBrush}" />
+        <Border x:Name="Bubble" CornerRadius="6,16,16,6" Padding="11,7,11,8" Background="{DynamicResource InBubbleBrush}">
+          <Grid>
+            <StackPanel>
+              <Grid Margin="0,0,0,1" Visibility="{Binding ShowSender, Converter={StaticResource Visible}}">
+                <TextBlock Text="{Binding SenderName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{Binding SenderColorIndex, Converter={StaticResource NameOnLight}}" Visibility="{DynamicResource ShowOnLight}" />
+                <TextBlock Text="{Binding SenderName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{Binding SenderColorIndex, Converter={StaticResource NameOnDark}}" Visibility="{DynamicResource ShowOnDark}" />
+              </Grid>
+              <Grid Margin="0,2,0,5" Visibility="{Binding HasReply, Converter={StaticResource Visible}}">
+                <Border x:Name="ReplyBack" CornerRadius="5" Background="{DynamicResource LinkBrush}" Opacity="0.12" />
+                <Border x:Name="ReplyLine" CornerRadius="5,0,0,5" Width="3" HorizontalAlignment="Left" Background="{DynamicResource LinkBrush}" />
+                <StackPanel Margin="10,2,11,3"><TextBlock x:Name="ReplyName" Text="{Binding ReplySender}" FontWeight="SemiBold" Foreground="{DynamicResource LinkBrush}" /><TextBlock c:EmojiText.Text="{Binding ReplyText}" TextTrimming="CharacterEllipsis" MaxHeight="18" /></StackPanel>
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Attachments}" ItemTemplate="{StaticResource Attachment}" Focusable="False" />
+              <TextBlock TextWrapping="Wrap" c:EmojiText.Text="{Binding Text}" Visibility="{Binding HasText, Converter={StaticResource Visible}}"><InlineUIContainer><Border x:Name="TimeSpace" Width="44" Height="1" /></InlineUIContainer></TextBlock>
+              <Grid Margin="0,5,56,2" Visibility="{Binding HasReactions, Converter={StaticResource Visible}}"><ItemsControl ItemsSource="{Binding Reactions}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate>
+                  <Border x:Name="Chip" CornerRadius="13" Height="26" Padding="7,0,9,0" Margin="0,0,4,0" Background="{DynamicResource ReactionBrush}"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock c:EmojiText.Text="{Binding Emoji}" FontSize="14" VerticalAlignment="Center" /><TextBlock x:Name="Number" Text="{Binding Count}" Margin="5,0,0,0" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource LinkBrush}" /></StackPanel></Border>
+                  <DataTemplate.Triggers><DataTrigger Binding="{Binding IsMine}" Value="True"><Setter TargetName="Chip" Property="Background" Value="{DynamicResource AccentBrush}" /><Setter TargetName="Number" Property="Foreground" Value="White" /></DataTrigger></DataTemplate.Triggers>
+                </DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl></Grid>
+            </StackPanel>
+            <Border x:Name="TimePill" CornerRadius="10" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-2,-5">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="Time" Text="{Binding TimeText}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource InTimeBrush}" />
+                <Grid Width="19" Margin="4,0,0,0" Visibility="{Binding IsMine, Converter={StaticResource Visible}}">
+                  <Rectangle x:Name="Tick" Width="13" Height="11" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,1,0,0" OpacityMask="{StaticResource I.sent}" Fill="{DynamicResource OutTickBrush}" />
+                  <TextBlock x:Name="Problem" Text="!" FontWeight="Bold" HorizontalAlignment="Center" Foreground="{DynamicResource ErrorBrush}" Visibility="Collapsed" />
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+      </Grid>
+      </Grid>
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsFirstInRun}" Value="True"><Setter TargetName="Row" Property="Margin" Value="16,8,16,0" /></DataTrigger>
+      <DataTrigger Binding="{Binding IsMine}" Value="True">
+        <Setter TargetName="BubbleBox" Property="HorizontalAlignment" Value="Right" />
+        <Setter TargetName="AvatarSlot" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="Bubble" Property="Background" Value="{DynamicResource OutBubbleBrush}" />
+        <Setter TargetName="Shadow" Property="Background" Value="{DynamicResource OutShadowBrush}" />
+        <Setter TargetName="Tail" Property="Fill" Value="{DynamicResource OutBubbleBrush}" />
+        <Setter TargetName="Tail" Property="HorizontalAlignment" Value="Right" />
+        <Setter TargetName="Tail" Property="Margin" Value="0,0,-6,0" />
+        <Setter TargetName="Tail" Property="LayoutTransform"><Setter.Value><ScaleTransform ScaleX="-1" /></Setter.Value></Setter>
+        <Setter TargetName="Time" Property="Foreground" Value="{DynamicResource OutTimeBrush}" />
+        <Setter TargetName="TimeSpace" Property="Width" Value="66" />
+        <Setter TargetName="ReplyBack" Property="Background" Value="{DynamicResource OutReplyBrush}" />
+        <Setter TargetName="ReplyLine" Property="Background" Value="{DynamicResource OutReplyBrush}" />
+        <Setter TargetName="ReplyName" Property="Foreground" Value="{DynamicResource OutReplyTextBrush}" />
+      </DataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="False" /><Condition Binding="{Binding IsFirstInRun}" Value="False" /><Condition Binding="{Binding IsLastInRun}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="6,16,16,6" /><Setter TargetName="Shadow" Property="CornerRadius" Value="6,16,16,6" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="False" /><Condition Binding="{Binding IsFirstInRun}" Value="False" /><Condition Binding="{Binding IsLastInRun}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="6,16,16,0" /><Setter TargetName="Shadow" Property="CornerRadius" Value="6,16,16,0" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="False" /><Condition Binding="{Binding IsFirstInRun}" Value="True" /><Condition Binding="{Binding IsLastInRun}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,16,16,6" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,16,16,6" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="False" /><Condition Binding="{Binding IsFirstInRun}" Value="True" /><Condition Binding="{Binding IsLastInRun}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,16,16,0" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,16,16,0" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="True" /><Condition Binding="{Binding IsFirstInRun}" Value="False" /><Condition Binding="{Binding IsLastInRun}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,6,6,16" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,6,6,16" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="True" /><Condition Binding="{Binding IsFirstInRun}" Value="False" /><Condition Binding="{Binding IsLastInRun}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,6,0,16" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,6,0,16" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="True" /><Condition Binding="{Binding IsFirstInRun}" Value="True" /><Condition Binding="{Binding IsLastInRun}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,16,6,16" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,16,6,16" /></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsMine}" Value="True" /><Condition Binding="{Binding IsFirstInRun}" Value="True" /><Condition Binding="{Binding IsLastInRun}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Bubble" Property="CornerRadius" Value="16,16,0,16" /><Setter TargetName="Shadow" Property="CornerRadius" Value="16,16,0,16" /></MultiDataTrigger>
+      <DataTrigger Binding="{Binding IsPhotoOnly}" Value="True">
+        <Setter TargetName="Bubble" Property="Padding" Value="0" />
+        <Setter TargetName="Bubble" Property="Background" Value="Transparent" />
+        <Setter TargetName="Shadow" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="Tail" Property="Visibility" Value="Collapsed" />
+        <Setter TargetName="TimePill" Property="Background" Value="{DynamicResource PhotoTimeBrush}" />
+        <Setter TargetName="TimePill" Property="Padding" Value="8,2" />
+        <Setter TargetName="TimePill" Property="Margin" Value="0,0,6,6" />
+        <Setter TargetName="Time" Property="Foreground" Value="White" />
+        <Setter TargetName="Tick" Property="Fill" Value="White" />
+      </DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Read"><Setter TargetName="Tick" Property="Width" Value="18" /><Setter TargetName="Tick" Property="OpacityMask" Value="{StaticResource I.read}" /></DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Sending"><Setter TargetName="Tick" Property="Width" Value="11" /><Setter TargetName="Tick" Property="OpacityMask" Value="{StaticResource I.sending}" /></DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Failed"><Setter TargetName="Tick" Property="Visibility" Value="Collapsed" /><Setter TargetName="Problem" Property="Visibility" Value="Visible" /><Setter TargetName="Problem" Property="ToolTip" Value="{DynamicResource NotSent}" /></DataTrigger>
+      <DataTrigger Binding="{Binding State}" Value="Unknown"><Setter TargetName="Tick" Property="Visibility" Value="Collapsed" /><Setter TargetName="Problem" Property="Text" Value="?" /><Setter TargetName="Problem" Property="Visibility" Value="Visible" /><Setter TargetName="Problem" Property="ToolTip" Value="{DynamicResource NotSure}" /></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ToastTemplate">
+    <Border Width="320" MinHeight="80" Margin="12,6" TextElement.FontFamily="{StaticResource UiFont}" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource ToastBorderBrush}" BorderThickness="1">
+      <Border.Effect><DropShadowEffect BlurRadius="8" ShadowDepth="1" Opacity="0.2" /></Border.Effect>
+      <Grid>
+        <Grid Width="62" Height="62" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8,8,0,8"><Ellipse Fill="{Binding ColorIndex, Converter={StaticResource PersonBrush}}" /><TextBlock Text="{Binding Initials}" Foreground="White" FontWeight="SemiBold" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center" /><Ellipse><Ellipse.Fill><ImageBrush Stretch="UniformToFill" ImageSource="{Binding AvatarPath, Converter={StaticResource Avatar}}" /></Ellipse.Fill></Ellipse></Grid>
+        <Rectangle Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0" OpacityMask="{StaticResource I.cancel}" Fill="{DynamicResource IconBrush}" />
+        <StackPanel Margin="82,11,12,8">
+          <TextBlock c:EmojiText.Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,20,0" Foreground="{DynamicResource NameBrush}" />
+          <TextBlock c:EmojiText.Text="{Binding Text}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="37" Margin="0,2,0,0" Foreground="{DynamicResource PreviewBrush}" />
+        </StackPanel>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ShellTemplate">
+    <Grid TextElement.FontFamily="{StaticResource UiFont}">
+      <Grid.RowDefinitions><RowDefinition Height="24" /><RowDefinition /></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="5*" MinWidth="260" MaxWidth="540" /><ColumnDefinition Width="1" /><ColumnDefinition Width="9*" /></Grid.ColumnDefinitions>
+      <DockPanel Grid.ColumnSpan="3" Background="{DynamicResource CaptionBrush}">
+        <ContentControl DockPanel.Dock="Right" ContentTemplate="{StaticResource CaptionButtons}" Content="" Focusable="False" />
+        <Border />
+      </DockPanel>
+      <DockPanel Grid.Row="1" Background="{DynamicResource PanelBrush}">
+        <DockPanel DockPanel.Dock="Top" Height="54">
+          <Button Style="{StaticResource IconButton}" Width="40" Height="40" Content="{StaticResource I.menu}" Command="{Binding ToggleSettingsCommand}" Margin="7,0,4,0" />
+          <Border CornerRadius="17.5" Height="35" Margin="0,0,7,0" Padding="11,0" BorderThickness="2"><Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource SearchBrush}" /><Setter Property="BorderBrush" Value="{DynamicResource SearchBrush}" /><Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="Background" Value="{DynamicResource PanelBrush}" /></Trigger></Style.Triggers></Style></Border.Style>
+            <Grid><TextBox Style="{StaticResource PlainTextBox}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" /><TextBlock IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0" Foreground="{DynamicResource PlaceholderBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource Search}"><TextBlock.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SearchText}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
+          </Border>
+        </DockPanel>
+        <ListBox ItemsSource="{Binding Chats}" ItemTemplate="{StaticResource ChatRow}"
+                 BorderThickness="0" Background="Transparent" Foreground="{DynamicResource TextBrush}" HorizontalContentAlignment="Stretch"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+          <ListBox.Template><ControlTemplate TargetType="ListBox"><ScrollViewer Focusable="False" VerticalScrollBarVisibility="Auto"><ItemsPresenter /></ScrollViewer></ControlTemplate></ListBox.Template>
+          <ListBox.ItemContainerStyle>
+            <Style TargetType="ListBoxItem">
+              <Setter Property="Focusable" Value="False" />
+              <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+                <Button Focusable="False" Command="{Binding DataContext.OpenChatCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"><Button.Style><Style TargetType="Button"><Setter Property="Foreground" Value="{DynamicResource TextBrush}" /></Style></Button.Style><Button.Template><ControlTemplate TargetType="Button">
+                <Border x:Name="Back" Background="Transparent" Height="62"><ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ChatRow}" /></Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource HoverBrush}" /></Trigger>
+                  <DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter TargetName="Back" Property="Background" Value="{DynamicResource SelectedBrush}" /><Setter Property="Foreground" Value="{DynamicResource SelectedTextBrush}" /></DataTrigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate></Button.Template></Button></ControlTemplate></Setter.Value></Setter>
+            </Style>
+          </ListBox.ItemContainerStyle>
+        </ListBox>
+      </DockPanel>
+      <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource DividerBrush}" />
+      <Grid Grid.Row="1" Grid.Column="2" Background="{DynamicResource ChatBackground}">
+        <Grid><Grid.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SelectedChat}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+          <Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="12.5" Padding="12,3,12,4" Background="{DynamicResource DatePillBrush}"><TextBlock Text="{DynamicResource PickChat}" FontWeight="SemiBold" Foreground="{DynamicResource DatePillTextBrush}" /></Border>
+        </Grid>
+        <Grid><Grid.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{Binding SelectedChat}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Grid.Style>
+          <DockPanel DataContext="{Binding SelectedChat}">
+            <Border DockPanel.Dock="Top" Height="1" Margin="0,54,0,-55" Panel.ZIndex="1" Background="{DynamicResource DividerBrush}" />
+            <DockPanel DockPanel.Dock="Top" Height="54" Background="{DynamicResource PanelBrush}">
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Style="{StaticResource IconButton}" Width="40" Height="54" Content="{StaticResource I.search}" /><Grid><Button Style="{StaticResource IconButton}" Width="40" Height="54" Content="{StaticResource I.call}" /><Grid Background="{DynamicResource PanelBrush}" Visibility="{Binding IsGroup, Converter={StaticResource Visible}}"><Button Style="{StaticResource IconButton}" Width="40" Height="54" Content="{StaticResource I.group-call}" /></Grid></Grid><Button Style="{StaticResource IconButton}" Width="40" Height="54" Content="{StaticResource I.profile}" /><Button Style="{StaticResource IconButton}" Width="44" Height="54" Content="{StaticResource I.dots}" /></StackPanel>
+              <Grid Margin="17,8,10,8">
+                <TextBlock c:EmojiText.Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" VerticalAlignment="Top" Foreground="{DynamicResource NameBrush}" ToolTip="{Binding NetworkName}" />
+                <Grid VerticalAlignment="Bottom">
+                  <TextBlock Foreground="{DynamicResource MutedTextBrush}" Visibility="{Binding IsGroup, Converter={StaticResource Visible}}"><Run Text="{Binding MemberCount, Mode=OneWay}" /><Run Text="{DynamicResource Members}" /></TextBlock>
+                  <TextBlock><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{DynamicResource Offline}" /><Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" /><Style.Triggers><DataTrigger Binding="{Binding IsOnline}" Value="True"><Setter Property="Text" Value="{DynamicResource Online}" /><Setter Property="Foreground" Value="{DynamicResource LinkBrush}" /></DataTrigger><DataTrigger Binding="{Binding IsGroup}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                </Grid>
+              </Grid>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Background="{DynamicResource ComposeBrush}">
+              <DockPanel DockPanel.Dock="Top" Height="49">
+                <Button Style="{StaticResource IconButton}" Width="49" Height="49" Content="{StaticResource I.cancel}" Command="{Binding DataContext.CancelReplyCommand, RelativeSource={RelativeSource AncestorType=Window}}" DockPanel.Dock="Right" />
+                <Grid Margin="10,6,0,3"><Border CornerRadius="5" Background="{DynamicResource LinkBrush}" Opacity="0.1" /><Border Width="3" CornerRadius="5,0,0,5" HorizontalAlignment="Left" Background="{DynamicResource LinkBrush}" />
+                <StackPanel Margin="12,1,8,0"><TextBlock Foreground="{DynamicResource LinkBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"><Run Text="{DynamicResource ReplyTo}" /><Run Text="{Binding ReplyTarget.SenderName, Mode=OneWay}" /></TextBlock><TextBlock c:EmojiText.Text="{Binding ReplyTarget.Text}" TextTrimming="CharacterEllipsis" MaxHeight="18" /></StackPanel></Grid>
+                <DockPanel.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{Binding ReplyTarget}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+              </DockPanel>
+              <DockPanel MinHeight="46">
+                <Button Style="{StaticResource IconButton}" Width="44" Height="46" Content="{StaticResource I.attach}" Command="{Binding DataContext.AttachCommand, RelativeSource={RelativeSource AncestorType=Window}}" DockPanel.Dock="Left" VerticalAlignment="Bottom" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                  <Grid><Button Style="{StaticResource IconButton}" Width="44" Height="46" Content="{StaticResource I.smile}" /><Ellipse Width="20" Height="20" StrokeThickness="1.6" Stroke="{DynamicResource IconBrush}" IsHitTestVisible="False" /></Grid>
+                  <Grid><Grid.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Draft}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Grid.Style><Button Style="{StaticResource IconButton}" Width="44" Height="46" Content="{StaticResource I.record}" /></Grid>
+                  <Grid><Grid.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Visible" /><Style.Triggers><DataTrigger Binding="{Binding Draft}" Value=""><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></Grid.Style><Button Style="{StaticResource IconButton}" Width="44" Height="46" Content="{StaticResource I.send}" Command="{Binding DataContext.SendCommand, RelativeSource={RelativeSource AncestorType=Window}}" Tag="Send" Foreground="{DynamicResource SendBrush}" /></Grid>
+                </StackPanel>
+                <Grid Margin="0,5"><Grid VerticalAlignment="Center">
+                  <TextBox Style="{StaticResource PlainTextBox}" Text="{Binding Draft, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="206" MinHeight="24"
+                           c:Submit.Command="{Binding DataContext.SendCommand, RelativeSource={RelativeSource AncestorType=Window}}" />
+                  <TextBlock IsHitTestVisible="False" VerticalAlignment="Center" Margin="2,0" Foreground="{DynamicResource PlaceholderBrush}" TextTrimming="CharacterEllipsis" Text="{DynamicResource Placeholder}"><TextBlock.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Draft}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                </Grid></Grid>
+              </DockPanel>
+            </DockPanel>
+            <Grid><ItemsControl ItemsSource="{Binding Messages}" ItemTemplate="{StaticResource MessageRow}" Focusable="False"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel VerticalAlignment="Bottom" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.Template>
+            <ControlTemplate TargetType="ItemsControl">
+              <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False" Padding="0,0,0,8"
+                            c:ChatScroll.LoadOlderCommand="{Binding DataContext.LoadOlderCommand, RelativeSource={RelativeSource AncestorType=Window}}">
+                <ItemsPresenter />
+              </ScrollViewer>
+            </ControlTemplate>
+          </ItemsControl.Template>
+        </ItemsControl><Border HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="12.5" Padding="12,3,12,4" Background="{DynamicResource DatePillBrush}"><TextBlock Text="{DynamicResource NoMessages}" FontWeight="SemiBold" Foreground="{DynamicResource DatePillTextBrush}" /><Border.Style><Style TargetType="FrameworkElement"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding Messages.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></Border.Style></Border></Grid>
+          </DockPanel>
+        </Grid>
+      </Grid>
+    </Grid>
+  </DataTemplate>
+</ResourceDictionary>

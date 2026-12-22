@@ -1,0 +1,8 @@
+{
+  "id": "telegram",
+  "name": "Telegram",
+  "contractVersion": 1,
+  "windowTitle": "Telegram",
+  "icon": "assets/app.ico",
+  "notificationStyle": "telegram"
+}
