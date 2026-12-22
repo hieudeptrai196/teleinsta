@@ -85,7 +85,7 @@ Có bốn gói: `zalo`, `telegram`, `slack`, `teams`. Hai gói sau theo [kế ho
 ## 5. Những chỗ dễ lộ
 
 - Tiêu đề cửa sổ, icon taskbar và khay hệ thống đổi theo giao diện.
-- File chương trình, lối tắt và bộ cài dùng icon riêng của app (`src/Teleinsta.App/Assets/`), do người dùng chọn (2026-12-22). Icon này gợi tới mạng nguồn: đây là ngoại lệ đã biết.
+- File chương trình, lối tắt và bộ cài dùng icon riêng của app (`src/Teleinsta.App/Assets/`), do người dùng chọn (2026-12-22). Icon này gợi tới mạng nguồn: đây là ngoại lệ đã biết. Nó cũng hiện ở đầu bảng Cài đặt theo ý người dùng (2026-12-22), không hiện ở chỗ nào khác trong app.
 - Thông báo là cửa sổ nhỏ do app tự vẽ theo giao diện, vì thông báo Windows gắn với danh tính app đã cài.
 - Nguồn chat chỉ hiện khi rê chuột vào tên. *(đề xuất)*
 - Reels và story được chia sẻ hiện thành thẻ chung, không logo, không tự hiện tên miền.

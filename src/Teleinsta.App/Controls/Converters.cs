@@ -37,6 +37,32 @@ public sealed class AtLeastConverter : IValueConverter
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>An icon file holds several sizes. Takes the smallest one that is large enough, so it stays sharp.</summary>
+public sealed class IconConverter : IValueConverter
+{
+    public int Width { get; set; } = 64;
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not string path || !File.Exists(path))
+        {
+            return null;
+        }
+
+        try
+        {
+            var frames = BitmapDecoder.Create(new Uri(path), BitmapCreateOptions.None, BitmapCacheOption.OnLoad).Frames;
+            return frames.Where(f => f.PixelWidth >= Width).MinBy(f => f.PixelWidth) ?? frames.MaxBy(f => f.PixelWidth);
+        }
+        catch (Exception e) when (e is NotSupportedException or IOException or FileFormatException)
+        {
+            return null;
+        }
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 public sealed class LocalImageConverter : IValueConverter
 {
     public int DecodeWidth { get; set; } = 640;

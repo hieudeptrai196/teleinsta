@@ -10,9 +10,19 @@ public sealed class ConnectionViewModel(LinkNetwork network) : ObservableObject
     private bool _isActive;
     private string? _history = network.History;
     private LinkState? _state;
+    private string? _avatarPath = network.Avatar;
+
+    public string? AvatarPath
+    {
+        get => _avatarPath;
+        set => Set(ref _avatarPath, value);
+    }
+
+    public string Initial => Labels.Initials(Name)[..1];
+    public bool IsWorking => _isSignedIn && _isActive && _state?.State is "CONNECTED" or "BACKFILLING";
+    public bool HasProblem => _isSignedIn && _state is { NeedsSignIn: true } or { State: "UNKNOWN_ERROR" };
 
     public LinkNetwork Network => network;
-    public string? AvatarPath { get; set; } = network.Avatar;
     public string Name => network.Name;
     public bool CanConnect => !_isSignedIn || _state is { NeedsSignIn: true };
     public string ConnectText => _isSignedIn ? "Đăng nhập lại" : "Kết nối";

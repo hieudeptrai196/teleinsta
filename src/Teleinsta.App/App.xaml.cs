@@ -206,7 +206,7 @@ public partial class App : Application
     private void ApplyTheme(Window window, ThemePackage package, bool dark)
     {
         var theme = ThemeLoader.Load(package, dark);
-        var iconFile = Path.Combine(package.Directory, package.Manifest.Icon);
+        var iconFile = package.IconPath;
         BitmapFrame icon;
         try
         {

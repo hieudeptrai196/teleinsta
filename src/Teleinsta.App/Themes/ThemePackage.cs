@@ -1,3 +1,5 @@
+using System.IO;
+
 namespace Teleinsta.App.Themes;
 
 /// <param name="Language">Of the words the app itself writes, such as "Today": vi or en.</param>
@@ -14,6 +16,7 @@ public sealed record ThemePackage(ThemeManifest Manifest, string Directory)
 {
     public string Id => Manifest.Id;
     public string Name => Manifest.Name;
+    public string IconPath => Path.Combine(Directory, Manifest.Icon);
 }
 
 public sealed record ThemeProblem(string Package, string Reason);

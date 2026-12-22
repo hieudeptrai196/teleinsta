@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
@@ -47,6 +48,18 @@ public sealed class ControlTests
         thread.Join();
         Assert.Null(problem);
     }
+
+    [Theory]
+    [InlineData("slack")]
+    [InlineData("teams")]
+    [InlineData("telegram")]
+    [InlineData("zalo")]
+    public void ThemeIcons_AreSharpInTheSettings(string theme) => OnUiThread(() =>
+        {
+            var path = Path.Combine(AppContext.BaseDirectory, "themes", theme, "assets", "app.ico");
+            var icon = Assert.IsAssignableFrom<BitmapSource>(new IconConverter { Width = 64 }.Convert(path, typeof(ImageSource), null, CultureInfo.InvariantCulture));
+            Assert.InRange(icon.PixelWidth, 64, 256);
+        });
 
     [Theory]
     [InlineData(879.0, false)]

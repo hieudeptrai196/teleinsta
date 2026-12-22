@@ -9,7 +9,7 @@ Trả lời người dùng bằng tiếng Việt, ít thuật ngữ.
 Đã làm xong cả 4 giai đoạn: nhận và gửi tin, ảnh đại diện, thông báo, khay hệ thống, phím ẩn nhanh, bộ cài. Tất cả đã thử với mạng giả; **gửi và nhận với tài khoản thật chưa được xác nhận**. Bộ cài chưa thử trên Windows sạch. Giao diện Slack và Teams dựng theo ảnh trên trang chính thức, chưa so với app thật. Chưa kết nối tài khoản nào thì app hiện dữ liệu giả. Cập nhật mục này khi hoàn thành mỗi giai đoạn ở mục 9 của thiết kế.
 
 ## Ba nguyên tắc không được phá
-1. **Không lộ nguồn.** Không tự hiện tên, logo hay tên miền của Instagram, Messenger, Facebook, Meta, Threads, Beeper trong giao diện, taskbar, thông báo. Ngoại lệ: tên mạng khi người dùng chủ động rê chuột vào tên chat, và màn hình kết nối.
+1. **Không lộ nguồn.** Không tự hiện tên, logo hay tên miền của Instagram, Messenger, Facebook, Meta, Threads, Beeper trong giao diện, taskbar, thông báo. Ngoại lệ: tên mạng khi người dùng chủ động rê chuột vào tên chat, màn hình kết nối, và logo riêng của app ở đầu bảng Cài đặt.
 2. **Thêm giao diện không sửa lõi.** Giao diện mới là một thư mục trong `themes/`.
 3. **Không gửi nhầm, không gửi trùng.** Không tự gửi lại tin khi chưa rõ kết quả.
 

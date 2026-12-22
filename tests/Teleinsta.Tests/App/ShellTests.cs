@@ -9,6 +9,7 @@ using Teleinsta.App;
 using Teleinsta.App.Themes;
 using Teleinsta.App.ViewModels;
 using Teleinsta.Core;
+using Teleinsta.Providers.Link;
 
 namespace Teleinsta.Tests.App;
 
@@ -91,6 +92,28 @@ public class ShellTests
         window.Close();
     });
 
+    [Fact]
+    public Task Settings_NameNetworksOnlyWhenAsked_AndWorkWithTheKeyboard() => RunAsync(async () =>
+    {
+        await using var link = new LinkProvider(() => throw new NotSupportedException(), "", "", TimeProvider.System);
+        var connections = new ConnectionsViewModel(
+            link, [new LinkNetwork("one", "Mạng Một", true, History: "skipped"), new LinkNetwork("two", "Mạng Hai", false)], _ => Task.CompletedTask, _ => false);
+        using var main = await StartAsync(new Provider([]), connections);
+        var window = Show("zalo", main, new SettingsPanel { DataContext = main });
+        await SettleAsync(window);
+        string[] Texts() => [.. Find<TextBlock>(window).Where(t => t.IsVisible).Select(t => t.Text)];
+        string[] Stops() => [.. Find<Control>(window).Where(c => c is { IsVisible: true, Focusable: true, IsTabStop: true }).Select(c => c.GetType().Name)];
+        Assert.DoesNotContain(Texts(), t => t.Contains("Mạng", StringComparison.Ordinal));
+        Assert.Equal(["Button", "CheckBox", "Button", "TextBox", "CheckBox", "CheckBox", "Button", "Button"], Stops());
+
+        connections.ToggleCommand.Execute(null);
+        await SettleAsync(window);
+        Assert.Contains("Mạng Một", Texts());
+        Assert.Contains("Mạng Hai", Texts());
+        Assert.Equal(8 + 3, Stops().Length); // Restore and disconnect for the first, connect for the second.
+        window.Close();
+    });
+
     /// <summary>Windows need a thread with a dispatcher.</summary>
     private static Task RunAsync(Func<Task> test)
     {
@@ -123,22 +146,22 @@ public class ShellTests
         return result.Task;
     }
 
-    private static async Task<MainViewModel> StartAsync(Provider provider)
+    private static async Task<MainViewModel> StartAsync(Provider provider, ConnectionsViewModel? connections = null)
     {
         var appearance = new AppearanceViewModel(() => new ThemeCatalog([], []), (_, _) => { }, new AppSettings(), _ => { });
-        var main = new MainViewModel(provider, TimeProvider.System, appearance, new NoFiles());
+        var main = new MainViewModel(provider, TimeProvider.System, appearance, new NoFiles(), connections);
         await main.StartAsync();
         return main;
     }
 
-    private static Window Show(string theme, MainViewModel main)
+    private static Window Show(string theme, MainViewModel main, object? content = null)
     {
         var package = ThemeCatalog.Scan(Path.Combine(AppContext.BaseDirectory, "themes")).Packages.Single(p => p.Id == theme);
         var window = new Window
         {
             Resources = ThemeLoader.Load(package, false),
             DataContext = main,
-            Content = new ContentControl { Content = main },
+            Content = content ?? new ContentControl { Content = main },
             WindowStartupLocation = WindowStartupLocation.Manual,
             Left = -20000,
             Top = -20000,
@@ -147,7 +170,11 @@ public class ShellTests
             ShowActivated = false,
             ShowInTaskbar = false,
         };
-        ((ContentControl)window.Content).SetResourceReference(ContentControl.ContentTemplateProperty, "ShellTemplate");
+        if (content is null)
+        {
+            ((ContentControl)window.Content).SetResourceReference(ContentControl.ContentTemplateProperty, "ShellTemplate");
+        }
+
         window.Show();
         window.UpdateLayout();
         return window;
