@@ -8,7 +8,7 @@ Mục ghi *(đề xuất)* là do Claude chọn, chưa được người dùng x
 App Windows cá nhân để nhắn tin Messenger và Instagram. Người đứng cạnh nhìn vào màn hình phải tưởng đó là Zalo hoặc Telegram.
 
 ### Mục tiêu
-- Gom chat Messenger và Instagram cá nhân vào một danh sách.
+- Nhắn tin Messenger và Instagram cá nhân trong cùng một app; mỗi lúc chỉ hiện một mạng, chuyển trong Cài đặt.
 - Giao diện giống Zalo hoặc Telegram, đổi được khi app đang chạy.
 - Thêm mạng nhắn tin mới (Threads, ...) mà không sửa lõi hay giao diện.
 - Thêm giao diện mới (Viber, ...) mà không sửa phần nhắn tin.
