@@ -8,6 +8,7 @@ import (
 	"errors"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -51,6 +52,10 @@ func run(ctx context.Context, in io.Reader, w io.Writer, nets []network) error {
 		s.services[net.ID] = svc
 		s.order = append(s.order, net.ID)
 	}
+	if err = removeSharedPictures(filepath.Join(first.Dir, "media")); err != nil {
+		out.write(response{ID: first.ID, Error: publicError(err)})
+		return err
+	}
 	out.write(response{ID: first.ID, Result: true})
 
 	for {
@@ -90,6 +95,8 @@ type networkDTO struct {
 	ID       string `json:"id"`
 	Name     string `json:"name"`
 	SignedIn bool   `json:"signedIn"`
+	Avatar   string `json:"avatar,omitempty"`  // my own picture, a local path
+	History  string `json:"history,omitempty"` // of encrypted chats: available, skipped or restored
 }
 
 func (s *server) handle(ctx context.Context, req *request) (any, error) {
@@ -101,7 +108,7 @@ func (s *server) handle(ctx context.Context, req *request) (any, error) {
 			if err != nil {
 				return nil, err
 			}
-			result = append(result, networkDTO{ID: id, Name: s.services[id].net.Name, SignedIn: signedIn})
+			result = append(result, networkDTO{ID: id, Name: s.services[id].net.Name, SignedIn: signedIn, Avatar: s.services[id].host.myPicture(ctx), History: s.services[id].history(ctx)})
 		}
 		return result, nil
 	case "chats":
@@ -141,6 +148,8 @@ func (s *server) handle(ctx context.Context, req *request) (any, error) {
 		return true, nil
 	case "login":
 		return svc.startLogin(ctx)
+	case "restore":
+		return svc.startRestore(ctx)
 	case "submit":
 		return svc.submitLogin(ctx, req.Values)
 	case "cancel":

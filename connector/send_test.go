@@ -156,6 +156,128 @@ func TestShowsPicturesOfPeopleAndGroups(t *testing.T) {
 	}
 }
 
+func TestNamesTheSenderAndMentionsInGroups(t *testing.T) {
+	net, c, _ := readyChat(t)
+	net.client.receive("group", "g1", "chi", time.Now(), text("hỏi @An Nguyễn nhé, @An Nguyễnn thì không"))
+	message := c.wait("message", func(m map[string]any) bool { return m["sender"] == "Chi Lê" })
+	if got, _ := message["mentions"].([]any); len(got) != 1 || got[0] != "@An Nguyễn" {
+		t.Fatalf("wrong mentions: %v", message)
+	}
+	c.wait("chat", func(m map[string]any) bool { return m["isGroup"] == true && m["previewSender"] == "Chi Lê" })
+	// In a chat with one person it is clear who wrote.
+	c.wait("chat", func(m map[string]any) bool {
+		return m["isGroup"] == false && m["preview"] == "alo" && m["previewSender"] == nil
+	})
+}
+
+// Signing out deletes the pictures, so they must be fetched again afterwards.
+func TestPicturesComeBackAfterSigningInAgain(t *testing.T) {
+	net, c, _ := readyChat(t)
+	c.wait("chat", func(m map[string]any) bool { return m["avatar"] != nil })
+	c.ok(map[string]any{"op": "logout", "network": "fake"})
+	c.signIn()
+	net.client.receive("an", "m9", "an", time.Now(), text("alo"))
+	c.wait("chat", func(m map[string]any) bool {
+		path, _ := m["avatar"].(string)
+		data, _ := os.ReadFile(path) // Older events name a deleted file.
+		return string(data) == "face of an"
+	})
+}
+
+// Two networks are open at once, and signing out of one must leave the other alone.
+func TestSigningOutKeepsPicturesOfTheOtherNetwork(t *testing.T) {
+	net, other := &fakeNetwork{}, &fakeNetwork{}
+	second := other.describe()
+	second.ID = "other"
+	c := open(t, tempDir(t), net.describe(), second)
+	c.signIn()
+	net.client.receive("an", "m1", "an", time.Now(), text("alo"))
+	path := c.wait("chat", func(m map[string]any) bool { return m["avatar"] != nil })["avatar"].(string)
+	c.ok(map[string]any{"op": "logout", "network": "other"})
+	if data, err := os.ReadFile(path); err != nil || string(data) != "face of an" {
+		t.Fatalf("picture lost: %q %v", data, err)
+	}
+}
+
+// Before, all networks kept their pictures in one folder.
+func TestMovesPicturesOutOfTheSharedFolder(t *testing.T) {
+	dir := tempDir(t)
+	net := &fakeNetwork{}
+	c := open(t, dir, net.describe())
+	c.signIn()
+	net.client.receive("an", "m1", "an", time.Now(), text("alo"))
+	path := c.wait("chat", func(m map[string]any) bool { return m["avatar"] != nil })["avatar"].(string)
+	c.close()
+	shared := filepath.Join(dir, "media", filepath.Base(path))
+	if err := os.Rename(path, shared); err != nil {
+		t.Fatal(err)
+	}
+	unknown := filepath.Join(dir, "media", "unknown")
+	if err := os.WriteFile(unknown, []byte("x"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	open(t, dir, (&fakeNetwork{}).describe())
+	if data, err := os.ReadFile(path); err != nil || string(data) != "face of an" {
+		t.Fatalf("not moved: %q %v", data, err)
+	}
+	for _, old := range []string{shared, unknown} {
+		if _, err := os.Stat(old); !os.IsNotExist(err) {
+			t.Fatalf("left behind: %v", err)
+		}
+	}
+}
+
+func TestLostGroupPicturesComeBack(t *testing.T) {
+	dir := tempDir(t)
+	net := &fakeNetwork{}
+	c := open(t, dir, net.describe())
+	c.signIn()
+	net.client.receive("group", "g1", "an", time.Now(), text("alo"))
+	isGroupPicture := func(m map[string]any) bool {
+		path, _ := m["avatar"].(string)
+		data, _ := os.ReadFile(path)
+		return string(data) == "group picture"
+	}
+	path := c.wait("chat", isGroupPicture)["avatar"].(string)
+	c.close()
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	c = open(t, dir, (&fakeNetwork{}).describe())
+	c.wait("chat", isGroupPicture)
+}
+
+func TestShowsMyOwnPicture(t *testing.T) {
+	dir := tempDir(t)
+	net := &fakeNetwork{}
+	c := open(t, dir, net.describe())
+	network := func() map[string]any { return c.ok(map[string]any{"op": "networks"}).([]any)[0].(map[string]any) }
+	mine := func(m map[string]any) bool {
+		path, _ := m["avatar"].(string)
+		data, _ := os.ReadFile(path)
+		return string(data) == "face of self"
+	}
+	if network()["avatar"] != nil {
+		t.Fatal("a picture without an account")
+	}
+	c.signIn()
+	if got := c.wait("me", mine); got["network"] != "fake" {
+		t.Fatalf("wrong network: %v", got)
+	}
+	c.close()
+
+	c = open(t, dir, (&fakeNetwork{}).describe())
+	if !mine(network()) {
+		t.Fatal("not there right after starting")
+	}
+	c.ok(map[string]any{"op": "logout", "network": "fake"})
+	if network()["avatar"] != nil {
+		t.Fatal("still there after signing out")
+	}
+	c.signIn() // Pictures must still work without a restart.
+	c.wait("me", mine)
+}
+
 // Storage written before pictures were kept must get them without signing in again.
 func TestAddsPicturesToOlderStorage(t *testing.T) {
 	dir := tempDir(t)
@@ -175,7 +297,7 @@ func TestAddsPicturesToOlderStorage(t *testing.T) {
 	// Without opening the chat.
 	c.wait("chat", func(m map[string]any) bool { return m["id"] == chat["id"] && m["avatar"] != nil })
 	time.Sleep(400 * time.Millisecond)
-	if n := again.asked.Load(); n != 1 {
+	if n := again.asked.Load(); n != 2 { // Once for the other person and once for the user.
 		t.Fatalf("asked the network %d times", n)
 	}
 }

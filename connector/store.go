@@ -11,8 +11,11 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/vfs/adiantum"
@@ -161,6 +164,63 @@ func (s *store) avatarOf(ctx context.Context, person string) string {
 	var uri string
 	_ = s.db.QueryRowContext(ctx, `SELECT avatar FROM tl_person WHERE id=?1`, person).Scan(&uri)
 	return uri
+}
+
+func (s *store) avatars(ctx context.Context) (map[string]string, error) {
+	return s.pairs(ctx, `SELECT id, avatar FROM tl_person WHERE avatar<>''`)
+}
+
+func (s *store) pairs(ctx context.Context, query string) (map[string]string, error) {
+	rows, err := s.db.QueryContext(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	found := map[string]string{}
+	for rows.Next() {
+		var key, value string
+		if err = rows.Scan(&key, &value); err != nil {
+			return nil, err
+		}
+		found[key] = value
+	}
+	return found, rows.Err()
+}
+
+// media lists the addresses of everything that may have been downloaded.
+func (s *store) media(ctx context.Context) ([]string, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT avatar, '' FROM tl_person WHERE avatar<>'' UNION SELECT avatar, '' FROM tl_chat WHERE avatar<>''
+		UNION ALL SELECT '', content FROM tl_message WHERE content LIKE '%"attachments"%'`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var found []string
+	for rows.Next() {
+		var uri, raw string
+		if err = rows.Scan(&uri, &raw); err != nil {
+			return nil, err
+		}
+		if uri != "" {
+			found = append(found, uri)
+			continue
+		}
+		var c content
+		if err = json.Unmarshal([]byte(raw), &c); err != nil {
+			return nil, err
+		}
+		for _, a := range c.Attachments {
+			if a.URI != "" {
+				found = append(found, a.URI)
+			}
+		}
+	}
+	return found, rows.Err()
+}
+
+// groupPictures returns the pictures that groups got from the network, by chat.
+func (s *store) groupPictures(ctx context.Context) (map[string]string, error) {
+	return s.pairs(ctx, `SELECT id, avatar FROM tl_chat WHERE is_group AND avatar<>'' AND avatar NOT LIKE 'combined:%'`)
 }
 
 func (s *store) directChatsWith(ctx context.Context, person string) ([]string, error) {
@@ -333,6 +393,7 @@ func (s *store) chats(ctx context.Context, onlyID string, now int64) ([]chatDTO,
 		c.IsMuted = mutedUntil > now
 		c.Preview = preview(last)
 		c.PreviewIsMine = sender == string(me)
+		c.previewFrom = sender
 		c.PreviewSeen = c.PreviewSeen && c.PreviewIsMine
 		c.Network, c.NetworkName = s.net.ID, s.net.Name
 		chats = append(chats, c)
@@ -342,6 +403,11 @@ func (s *store) chats(ctx context.Context, onlyID string, now int64) ([]chatDTO,
 	}
 	_ = rows.Close()
 	for i := range chats {
+		if from := chats[i].previewFrom; chats[i].IsGroup && from != "" && from != string(me) {
+			if name := s.personName(ctx, from); name != unknownPerson {
+				chats[i].PreviewSender = name
+			}
+		}
 		if chats[i].Title == "" {
 			if chats[i].Title, err = s.titleFromMembers(ctx, chats[i].ID); err != nil {
 				return nil, err
@@ -369,6 +435,31 @@ func (s *store) titleFromMembers(ctx context.Context, chat string) (string, erro
 		return fmt.Sprintf("%s +%d", strings.Join(names[:3], ", "), len(names)-3), nil
 	}
 	return strings.Join(names, ", "), nil
+}
+
+// mentions finds the members of a chat that are named after an @ in the text.
+func (s *store) mentions(ctx context.Context, chat, text string) []string {
+	if !strings.Contains(text, "@") {
+		return nil
+	}
+	people, err := s.members(ctx, chat)
+	if err != nil {
+		return nil // Only the color is missing then.
+	}
+	var found []string
+	for _, person := range people {
+		name := s.personName(ctx, person)
+		if name == unknownPerson || slices.Contains(found, "@"+name) {
+			continue
+		}
+		for _, rest := range strings.Split(text, "@"+name)[1:] {
+			if next, _ := utf8.DecodeRuneInString(rest); !unicode.IsLetter(next) && !unicode.IsDigit(next) {
+				found = append(found, "@"+name)
+				break
+			}
+		}
+	}
+	return found
 }
 
 const unknownPerson = "Người dùng"

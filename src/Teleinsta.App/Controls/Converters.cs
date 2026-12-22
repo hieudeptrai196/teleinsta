@@ -27,6 +27,16 @@ public sealed class SameConverter : IMultiValueConverter
     public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
 
+/// <summary>True from a certain size on, so a theme can arrange things differently in a wide window.</summary>
+public sealed class AtLeastConverter : IValueConverter
+{
+    public double Limit { get; set; }
+
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value is double size && size >= Limit;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
+
 public sealed class LocalImageConverter : IValueConverter
 {
     public int DecodeWidth { get; set; } = 640;

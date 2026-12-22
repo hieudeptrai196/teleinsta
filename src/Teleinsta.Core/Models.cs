@@ -22,7 +22,8 @@ public sealed record Chat(
     int MemberCount = 2,
     bool PreviewIsMine = false,
     string? AvatarPath = null,
-    bool PreviewIsSeen = false);
+    bool PreviewIsSeen = false,
+    string? PreviewSender = null);
 
 /// <param name="MediaId">Lets the provider download the file. Null if there is nothing to download.</param>
 public sealed record Attachment(
@@ -48,6 +49,9 @@ public sealed record Message(
     public string? ReplyToId { get; init; }
     public DeliveryState State { get; init; } = DeliveryState.Sent;
     public string? SenderAvatarPath { get; init; }
+
+    /// <summary>Parts of the text that name someone in the chat, such as "@An Bình".</summary>
+    public IReadOnlyList<string> Mentions { get; init; } = [];
 }
 
 public sealed record OutgoingMessage(

@@ -80,6 +80,7 @@ public partial class App : Application
         var hasAccount = false;
         if (useLink)
         {
+            await SignInWindow.DeleteLeftoversAsync();
             (_link, problem) = await LinkStarter.StartAsync(data);
             if (_link is { } link)
             {
@@ -89,11 +90,23 @@ public partial class App : Application
                 connections = new ConnectionsViewModel(
                     link, networks,
                     network => new SignInWindow(link, network) { Owner = window }.ShowUntilClosedAsync(),
-                    question => MessageBox.Show(window, question, "Kết nối", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes);
+                    question => MessageBox.Show(window, question, "Kết nối", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes,
+                    settings.Network,
+                    id => preferences.Update(s => s with { Network = id }),
+                    network => new SignInWindow(link, network, restore: true) { Owner = window }.ShowUntilClosedAsync());
                 connections.Connected += fake.Clear;
             }
         }
 
+#if DEBUG
+        if (shot is { Accounts: true })
+        {
+            connections = new ConnectionsViewModel(
+                new LinkProvider(() => throw new NotSupportedException(), "", "", TimeProvider.System),
+                [new LinkNetwork("messenger", "Messenger", true, History: "skipped"), new LinkNetwork("instagram", "Instagram", true)],
+                _ => Task.CompletedTask, _ => false);
+        }
+#endif
         if (!hasAccount)
         {
             providers["fake"] = fake;

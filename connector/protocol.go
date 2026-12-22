@@ -34,7 +34,7 @@ type response struct {
 	ID     int64  `json:"id,omitempty"`
 	Result any    `json:"result,omitempty"`
 	Error  string `json:"error,omitempty"`
-	// Event is set instead of ID for things that happen on their own: "chat", "message", "removed", "state".
+	// Event is set instead of ID for things that happen on their own: "chat", "message", "removed", "state", "me".
 	Event string `json:"event,omitempty"`
 	Data  any    `json:"data,omitempty"`
 }
@@ -49,12 +49,14 @@ type chatDTO struct {
 	Preview       string `json:"preview"`
 	PreviewIsMine bool   `json:"previewIsMine"`
 	PreviewSeen   bool   `json:"previewSeen,omitempty"`
+	PreviewSender string `json:"previewSender,omitempty"` // only in groups, for messages of others
 	Unread        int    `json:"unread"`
 	IsPinned      bool   `json:"isPinned"`
 	IsMuted       bool   `json:"isMuted"`
 	Members       int    `json:"members"`
 	Avatar        string `json:"avatar,omitempty"` // local path
 	avatarURI     string
+	previewFrom   string
 }
 
 type attachmentDTO struct {
@@ -82,7 +84,9 @@ type messageDTO struct {
 	Text        string          `json:"text"`
 	Attachments []attachmentDTO `json:"attachments,omitempty"`
 	Reactions   []reactionDTO   `json:"reactions,omitempty"`
-	ReplyTo     string          `json:"replyTo,omitempty"`
+	// Mentions are the parts of the text that name a member of the group, such as "@An Bình".
+	Mentions []string `json:"mentions,omitempty"`
+	ReplyTo  string   `json:"replyTo,omitempty"`
 	// Seen is only set for my messages: someone else in the chat has read this far.
 	Seen bool `json:"seen,omitempty"`
 	// SenderAvatar is a local path.
@@ -101,6 +105,13 @@ type stateDTO struct {
 	State   string `json:"state"`
 	Error   string `json:"error,omitempty"`
 	Name    string `json:"name,omitempty"`
+	History string `json:"history,omitempty"` // available, skipped or restored
+}
+
+// meDTO is about the user's own account.
+type meDTO struct {
+	Network string `json:"network"`
+	Avatar  string `json:"avatar,omitempty"` // local path
 }
 
 type stepDTO struct {

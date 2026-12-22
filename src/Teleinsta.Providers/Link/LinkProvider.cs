@@ -26,12 +26,18 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
     private readonly Channel<ChatEvent> _events = Channel.CreateUnbounded<ChatEvent>();
     private readonly CancellationTokenSource _closing = new();
     private readonly SemaphoreSlim _writing = new(1, 1);
+    private readonly Lock _showing = new();
+    private readonly HashSet<string> _shown = [];
+    private string? _only;
     private ILinkConnection? _connection;
     private Task _running = Task.CompletedTask;
     private long _lastId;
 
     /// <summary>Raised on a background thread.</summary>
     public event Action<LinkState>? StateChanged;
+
+    /// <summary>The user's own picture changed. Raised on a background thread.</summary>
+    public event Action<LinkProfile>? ProfileChanged;
 
     /// <exception cref="IOException">The connector could not be started.</exception>
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -45,6 +51,10 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
 
     public Task<LinkStep> StartSignInAsync(string network, CancellationToken cancellationToken) =>
         CallAsync<LinkStep>(new LinkRequest("login") { Network = network }, cancellationToken);
+
+    /// <summary>Asks for what is needed to get encrypted history back, without signing in again.</summary>
+    public Task<LinkStep> StartRestoreAsync(string network, CancellationToken cancellationToken) =>
+        CallAsync<LinkStep>(new LinkRequest("restore") { Network = network }, cancellationToken);
 
     /// <summary>Passes on cookies (after a "browser" step) or form answers (after an "input" step). They are not kept here.</summary>
     public Task<LinkStep> ContinueSignInAsync(string network, LinkStep step, IReadOnlyDictionary<string, string> values, CancellationToken cancellationToken) =>
@@ -63,8 +73,41 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
     public Task SignOutAsync(string network, CancellationToken cancellationToken) =>
         CallAsync<bool>(new LinkRequest("logout") { Network = network }, cancellationToken);
 
-    public async Task<IReadOnlyList<Chat>> GetChatsAsync(CancellationToken cancellationToken) =>
-        [.. (await CallAsync<List<LinkChat>>(new LinkRequest("chats"), cancellationToken)).Select(c => c.ToCore())];
+    /// <summary>
+    /// Shows the chats of one network only, or of all if null. The others stay signed in and keep storing messages,
+    /// but nothing of them comes out of here. Chats shown so far are removed; the new ones come with <see cref="ReloadAsync"/>.
+    /// </summary>
+    public void SetOnly(string? network)
+    {
+        lock (_showing)
+        {
+            _only = network;
+            foreach (var chat in _shown.Where(c => !IsShown(Split(c).Network)).ToList())
+            {
+                _shown.Remove(chat);
+                _events.Writer.TryWrite(new ChatRemoved(chat));
+            }
+        }
+    }
+
+    public async Task ReloadAsync(CancellationToken cancellationToken)
+    {
+        foreach (var chat in await GetChatsAsync(cancellationToken))
+        {
+            Show(chat);
+        }
+    }
+
+    public async Task<IReadOnlyList<Chat>> GetChatsAsync(CancellationToken cancellationToken)
+    {
+        var chats = await CallAsync<List<LinkChat>>(new LinkRequest("chats"), cancellationToken);
+        lock (_showing)
+        {
+            var shown = chats.Where(c => IsShown(c.Network)).Select(c => c.ToCore()).ToList();
+            _shown.UnionWith(shown.Select(c => c.Id));
+            return shown;
+        }
+    }
 
     public async Task<IReadOnlyList<Message>> GetMessagesAsync(string chatId, string? beforeId, int limit, CancellationToken cancellationToken)
     {
@@ -147,6 +190,39 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
         }
     }
 
+    private bool IsShown(string network) => _only is null || _only == network;
+
+    private void Show(Chat chat)
+    {
+        lock (_showing)
+        {
+            if (IsShown(chat.Network.Id))
+            {
+                _shown.Add(chat.Id);
+                _events.Writer.TryWrite(new ChatUpserted(chat));
+            }
+        }
+    }
+
+    /// <summary>Passes on news about a chat unless its network is not in use.</summary>
+    private void Publish(string network, ChatEvent change)
+    {
+        lock (_showing)
+        {
+            if (!IsShown(network))
+            {
+                return;
+            }
+
+            if (change is ChatRemoved(var chat))
+            {
+                _shown.Remove(chat);
+            }
+
+            _events.Writer.TryWrite(change);
+        }
+    }
+
     private static (string Network, string Chat) Split(string chatId)
     {
         var parts = chatId.Split('/', 2);
@@ -200,10 +276,7 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
                 }
 
                 reading = await OpenAsync(_closing.Token);
-                foreach (var chat in await GetChatsAsync(_closing.Token))
-                {
-                    _events.Writer.TryWrite(new ChatUpserted(chat));
-                }
+                await ReloadAsync(_closing.Token);
             }
             catch (IOException)
             {
@@ -273,18 +346,22 @@ public sealed class LinkProvider(Func<ILinkConnection> connect, string directory
         switch (line.Event)
         {
             case "chat":
-                _events.Writer.TryWrite(new ChatUpserted(Read<LinkChat>(data).ToCore()));
+                Show(Read<LinkChat>(data).ToCore());
                 break;
             case "message":
-                _events.Writer.TryWrite(new MessageUpserted(Read<LinkMessage>(data).ToCore()));
+                var message = Read<LinkMessage>(data);
+                Publish(message.Network, new MessageUpserted(message.ToCore()));
                 break;
             case "removed":
                 var removed = Read<LinkRemoved>(data);
                 var chatId = $"{removed.Network}/{removed.Chat}";
-                _events.Writer.TryWrite(string.IsNullOrEmpty(removed.Message) ? new ChatRemoved(chatId) : new MessageRemoved(chatId, removed.Message));
+                Publish(removed.Network, string.IsNullOrEmpty(removed.Message) ? new ChatRemoved(chatId) : new MessageRemoved(chatId, removed.Message));
                 break;
             case "state":
                 StateChanged?.Invoke(Read<LinkState>(data));
+                break;
+            case "me":
+                ProfileChanged?.Invoke(Read<LinkProfile>(data));
                 break;
         }
     }

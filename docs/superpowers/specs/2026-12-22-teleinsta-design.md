@@ -54,6 +54,7 @@ Gói giao diện (XAML) → ViewModel → Lõi chat → IChatProvider
 
 - **IChatProvider**: liệt kê chat, tải tin nhắn, gửi, trả lời, reaction, đánh dấu đã đọc, tải lên/xuống file, luồng sự kiện realtime.
 - **CompositeProvider**: gộp nhiều bộ kết nối thành một danh sách. Mạng là dữ liệu do bộ kết nối khai báo, không phải danh sách cố định.
+- **Mỗi lúc chỉ dùng một mạng (người dùng chọn, 2026-12-22).** `LinkProvider.SetOnly` lọc mọi chat và tin của mạng khác. Mạng kia vẫn đăng nhập và lưu tin, nhưng không hiện, không báo. Chuyển ở Cài đặt, mục Kết nối tài khoản.
 - **teleinsta-link**: chương trình Go trong `connector/`, chạy ngầm cùng app và tự tắt theo app. Tách riêng vì thư viện gốc viết bằng Go và có giấy phép AGPL. Thêm mạng: thêm một mục trong `networks.go`.
 - **Lõi chat**: chỉ dùng kiểu dữ liệu riêng (`Chat`, `Message`, `Attachment`), không biết gì về bộ kết nối hay giao diện.
 - **ViewModel**: dữ liệu và lệnh mà mọi giao diện dùng chung. Đây là "hợp đồng" với gói giao diện và có số phiên bản.
@@ -81,6 +82,7 @@ Bản đầu có hai gói: `zalo` và `telegram`.
 ## 5. Những chỗ dễ lộ
 
 - Tiêu đề cửa sổ, icon taskbar và khay hệ thống đổi theo giao diện.
+- File chương trình, lối tắt và bộ cài dùng icon riêng của app (`src/Teleinsta.App/Assets/`), do người dùng chọn (2026-12-22). Icon này gợi tới mạng nguồn: đây là ngoại lệ đã biết.
 - Thông báo là cửa sổ nhỏ do app tự vẽ theo giao diện, vì thông báo Windows gắn với danh tính app đã cài.
 - Nguồn chat chỉ hiện khi rê chuột vào tên. *(đề xuất)*
 - Reels và story được chia sẻ hiện thành thẻ chung, không logo, không tự hiện tên miền.
@@ -110,11 +112,12 @@ Bản đầu có hai gói: `zalo` và `telegram`.
 
 **Lưu trên máy**
 - Phiên, khóa mã hóa và tin nhắn nằm trong kho SQLite mã hóa toàn bộ. Khóa ngẫu nhiên do app tạo, được DPAPI bảo vệ và đưa cho bộ kết nối qua stdin.
-- Ảnh đã xem lưu thành file thường, chưa mã hóa. Ngắt kết nối sẽ xóa phiên, tin và ảnh.
+- Ảnh đã xem lưu thành file thường, chưa mã hóa. Mỗi mạng có thư mục ảnh riêng. Ngắt kết nối sẽ xóa phiên, tin và ảnh của riêng mạng đó.
 
 **Nhận tin**
 - Bộ kết nối tự nối lại, tải phần bị lỡ và khử trùng tin. Nếu nó tắt đột ngột, app chạy lại có giãn cách.
 - Mở chat chỉ xóa số chưa đọc trên máy này. Người kia **không** thấy "đã xem". Bộ kết nối có thể tự báo "đã nhận".
+- Mở chat có ít tin thì tải thêm tin cũ ở phía sau; tin về muộn vẫn được hiện. Tin cũ của chat mã hóa cần mã PIN: nếu bỏ qua lúc đăng nhập, khôi phục sau ở Cài đặt, mục Kết nối tài khoản.
 - Tin của mình hiện "đã xem" khi mạng báo người kia đã đọc tới đó, hoặc khi người kia nhắn lại sau đó. Trong nhóm: chỉ cần một người đã đọc.
 - Lỗi được báo bằng chữ trung tính, không nhắc tên mạng ngoài màn hình kết nối.
 

@@ -124,9 +124,15 @@
                         <Button DockPanel.Dock="Right" Style="{StaticResource Row}" Content="{Binding ConnectText}" CommandParameter="{Binding}"
                                 Command="{Binding DataContext.Connections.ConnectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 Foreground="{DynamicResource AccentBrush}" Visibility="{Binding CanConnect, Converter={StaticResource Visible}}" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Row}" Content="Dùng" CommandParameter="{Binding}"
+                                Command="{Binding DataContext.Connections.UseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                Foreground="{DynamicResource AccentBrush}" Visibility="{Binding CanUse, Converter={StaticResource Visible}}" />
                         <StackPanel VerticalAlignment="Center">
                           <TextBlock Text="{Binding Name}" FontSize="14" />
                           <TextBlock Text="{Binding StatusText}" FontSize="12" Foreground="{DynamicResource MutedTextBrush}" />
+                          <Button Style="{StaticResource Row}" Content="Khôi phục tin cũ" FontSize="12" Margin="-12,0,0,0" CommandParameter="{Binding}"
+                                  Command="{Binding DataContext.Connections.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  Foreground="{DynamicResource AccentBrush}" Visibility="{Binding CanRestore, Converter={StaticResource Visible}}" />
                         </StackPanel>
                       </DockPanel>
                     </DataTemplate>
@@ -134,7 +140,7 @@
                 </ItemsControl>
                 <TextBlock Text="{Binding Connections.Problem}" Foreground="#D9534F" Margin="12,2" TextWrapping="Wrap" />
                 <TextBlock Margin="12,4" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
-                           Text="Cửa sổ đăng nhập hiện trang web thật, nên chỉ mở khi không có ai đứng cạnh." />
+                           Text="Mỗi lúc chỉ dùng một tài khoản. Tài khoản kia không hiện chat và không báo tin." />
               </StackPanel>
             </StackPanel>
           </StackPanel>

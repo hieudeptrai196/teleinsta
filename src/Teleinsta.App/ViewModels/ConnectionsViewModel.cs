@@ -7,9 +7,12 @@ namespace Teleinsta.App.ViewModels;
 public sealed class ConnectionViewModel(LinkNetwork network) : ObservableObject
 {
     private bool _isSignedIn = network.SignedIn;
+    private bool _isActive;
+    private string? _history = network.History;
     private LinkState? _state;
 
     public LinkNetwork Network => network;
+    public string? AvatarPath { get; set; } = network.Avatar;
     public string Name => network.Name;
     public bool CanConnect => !_isSignedIn || _state is { NeedsSignIn: true };
     public string ConnectText => _isSignedIn ? "Đăng nhập lại" : "Kết nối";
@@ -24,21 +27,50 @@ public sealed class ConnectionViewModel(LinkNetwork network) : ObservableObject
         }
     }
 
+    /// <summary>The one network whose chats are shown.</summary>
+    public bool IsActive
+    {
+        get => _isActive;
+        set
+        {
+            _isActive = value;
+            Raise("");
+        }
+    }
+
+    public bool CanUse => _isSignedIn && !_isActive;
+
+    /// <summary>Whether encrypted history was restored, in the connector's words.</summary>
+    public string? History
+    {
+        get => _history;
+        set
+        {
+            _history = value;
+            Raise("");
+        }
+    }
+
+    /// <summary>Older messages are missing until the user enters the PIN.</summary>
+    public bool CanRestore => _isSignedIn && _history is "available" or "skipped" && _state is not { NeedsSignIn: true };
+
     public LinkState? State
     {
         get => _state;
         set
         {
             _state = value;
+            _history = value?.History ?? _history;
             Raise("");
         }
     }
 
     public string StatusText => !_isSignedIn ? "Chưa kết nối" : _state?.State switch
     {
-        "CONNECTED" or "BACKFILLING" => "Đang hoạt động",
-        "TRANSIENT_DISCONNECT" => "Mất kết nối, đang thử lại",
         "BAD_CREDENTIALS" or "LOGGED_OUT" => "Cần đăng nhập lại",
+        _ when !_isActive => "Đã đăng nhập, không dùng",
+        "CONNECTED" or "BACKFILLING" => CanRestore ? "Đang dùng, còn thiếu tin nhắn cũ" : "Đang dùng",
+        "TRANSIENT_DISCONNECT" => "Mất kết nối, đang thử lại",
         "UNKNOWN_ERROR" => "Có lỗi. Thử mở lại ứng dụng.",
         "STOPPED" => "Đang khởi động lại",
         _ => "Đang kết nối…",
@@ -51,32 +83,51 @@ public sealed class ConnectionsViewModel : ObservableObject
     private readonly LinkProvider _link;
     private readonly Func<LinkNetwork, Task> _signIn;
     private readonly Func<string, bool> _confirm;
+    private readonly Action<string>? _remember;
+    private readonly Func<LinkNetwork, Task>? _restore;
     private bool _isOpen;
     private bool _isBusy;
     private string? _problem;
 
     /// <param name="signIn">Shows the sign-in window and returns when it is closed.</param>
-    public ConnectionsViewModel(LinkProvider link, IEnumerable<LinkNetwork> networks, Func<LinkNetwork, Task> signIn, Func<string, bool> confirm)
+    /// <param name="preferred">The network used last time.</param>
+    /// <param name="remember">Saves which network is used.</param>
+    /// <param name="restore">Asks for the PIN of encrypted history and returns when that is over.</param>
+    public ConnectionsViewModel(
+        LinkProvider link, IEnumerable<LinkNetwork> networks, Func<LinkNetwork, Task> signIn, Func<string, bool> confirm,
+        string? preferred = null, Action<string>? remember = null, Func<LinkNetwork, Task>? restore = null)
     {
         _link = link;
         _signIn = signIn;
         _confirm = confirm;
+        _remember = remember;
+        _restore = restore;
         Items = [.. networks.Select(n => new ConnectionViewModel(n))];
+        if ((Items.FirstOrDefault(i => i.IsSignedIn && i.Network.Id == preferred) ?? Items.FirstOrDefault(i => i.IsSignedIn)) is { } first)
+        {
+            Activate(first);
+        }
+
+        UseCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => UseAsync(c)), () => !_isBusy);
+        RestoreCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => RestoreAsync(c)), () => !_isBusy);
         ToggleCommand = new RelayCommand(() => IsOpen = !IsOpen);
         ConnectCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => ConnectAsync(c)), () => !_isBusy);
         DisconnectCommand = new RelayCommand<ConnectionViewModel>(c => Run(() => DisconnectAsync(c)), () => !_isBusy);
         var context = SynchronizationContext.Current;
-        link.StateChanged += state =>
+        void OnUiThread(Action action)
         {
             if (context is null)
             {
-                Apply(state);
+                action();
             }
             else
             {
-                context.Post(_ => Apply(state), null);
+                context.Post(_ => action(), null);
             }
-        };
+        }
+
+        link.StateChanged += state => OnUiThread(() => Apply(state));
+        link.ProfileChanged += profile => OnUiThread(() => Apply(profile));
     }
 
     /// <summary>The first account was connected, so invented chats can go.</summary>
@@ -85,10 +136,22 @@ public sealed class ConnectionsViewModel : ObservableObject
     /// <summary>An account stopped working until the user signs in again.</summary>
     public event Action? SignInNeeded;
 
+    /// <summary>My picture in the network that is used.</summary>
+    public string? MyAvatarPath => Items.FirstOrDefault(i => i is { IsActive: true, IsSignedIn: true })?.AvatarPath;
+
     public ObservableCollection<ConnectionViewModel> Items { get; }
     public RelayCommand ToggleCommand { get; }
     public RelayCommand<ConnectionViewModel> ConnectCommand { get; }
+
+    /// <summary>Shows the chats of this network instead of the current one.</summary>
+    public RelayCommand<ConnectionViewModel> UseCommand { get; }
     public RelayCommand<ConnectionViewModel> DisconnectCommand { get; }
+
+    /// <summary>Gets older encrypted messages back.</summary>
+    public RelayCommand<ConnectionViewModel> RestoreCommand { get; }
+
+    /// <summary>The network in use lacks older messages.</summary>
+    public bool LacksHistory => Items.Any(i => i is { IsActive: true, CanRestore: true });
 
     /// <summary>Closed by default, so opening the settings does not name any network.</summary>
     public bool IsOpen
@@ -110,10 +173,52 @@ public sealed class ConnectionsViewModel : ObservableObject
         {
             var neededBefore = item.State is { NeedsSignIn: true };
             item.State = state;
-            if (item.IsSignedIn && state.NeedsSignIn && !neededBefore)
+            if (item is { IsSignedIn: true, IsActive: true } && state.NeedsSignIn && !neededBefore)
             {
                 SignInNeeded?.Invoke();
             }
+        }
+    }
+
+    private void Apply(LinkProfile profile)
+    {
+        foreach (var item in Items.Where(i => i.Network.Id == profile.Network))
+        {
+            item.AvatarPath = profile.Avatar;
+        }
+
+        Raise(nameof(MyAvatarPath));
+    }
+
+    private void Activate(ConnectionViewModel item)
+    {
+        foreach (var other in Items)
+        {
+            other.IsActive = other == item;
+        }
+
+        _link.SetOnly(item.Network.Id);
+        Raise(nameof(MyAvatarPath));
+    }
+
+    private async Task UseAsync(ConnectionViewModel item)
+    {
+        Activate(item);
+        _remember?.Invoke(item.Network.Id);
+        if (item.State is { NeedsSignIn: true })
+        {
+            SignInNeeded?.Invoke(); // It was kept quiet while the network was not used.
+        }
+
+        await _link.ReloadAsync(CancellationToken.None);
+    }
+
+    private async Task RestoreAsync(ConnectionViewModel item)
+    {
+        if (_restore is not null)
+        {
+            await _restore(item.Network);
+            await RefreshAsync();
         }
     }
 
@@ -124,6 +229,7 @@ public sealed class ConnectionsViewModel : ObservableObject
         if (item.IsSignedIn)
         {
             Connected?.Invoke();
+            await UseAsync(item);
         }
     }
 
@@ -134,6 +240,10 @@ public sealed class ConnectionsViewModel : ObservableObject
             await _link.SignOutAsync(item.Network.Id, CancellationToken.None);
             item.State = null;
             await RefreshAsync();
+            if (item.IsActive && Items.FirstOrDefault(i => i.IsSignedIn) is { } other)
+            {
+                await UseAsync(other);
+            }
         }
     }
 
@@ -144,8 +254,12 @@ public sealed class ConnectionsViewModel : ObservableObject
             if (Items.FirstOrDefault(i => i.Network.Id == network.Id) is { } item)
             {
                 item.IsSignedIn = network.SignedIn;
+                item.AvatarPath = network.Avatar;
+                item.History = network.History;
             }
         }
+
+        Raise(nameof(MyAvatarPath));
     }
 
     private async void Run(Func<Task> action)

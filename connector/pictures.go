@@ -7,12 +7,14 @@ import (
 	_ "image/jpeg"
 	"image/png"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"time"
 
 	"maunium.net/go/mautrix/bridgev2"
 	"maunium.net/go/mautrix/bridgev2/database"
+	"maunium.net/go/mautrix/bridgev2/networkid"
 	"maunium.net/go/mautrix/bridgev2/status"
 	"maunium.net/go/mautrix/id"
 )
@@ -42,6 +44,7 @@ func (s *service) startFilling() {
 			if !pause(ctx, wait) {
 				return
 			}
+			s.fillMine(ctx)
 			chats, err := s.store.chats(ctx, "", time.Now().UnixMilli())
 			if err != nil {
 				return
@@ -54,6 +57,119 @@ func (s *service) startFilling() {
 	})
 }
 
+// takeSharedPictures moves this network's files out of the folder that all networks used to share,
+// where signing out of one deleted the pictures of the others.
+func (s *service) takeSharedPictures(ctx context.Context, shared string) error {
+	files, err := sharedPictures(shared)
+	if err != nil || len(files) == 0 {
+		return err
+	}
+	uris, err := s.store.media(ctx)
+	if err != nil {
+		return err
+	}
+	for _, uri := range uris {
+		target := s.host.mediaPath(uri)
+		// A lost picture is asked for again, so one that can not be moved is no reason to stop.
+		if _, err = os.Stat(target); os.IsNotExist(err) {
+			_ = os.Rename(filepath.Join(shared, filepath.Base(target)), target)
+		}
+	}
+	return nil
+}
+
+// removeSharedPictures deletes what no network took.
+func removeSharedPictures(shared string) error {
+	files, err := sharedPictures(shared)
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		_ = os.Remove(file) // Tried again at the next start.
+	}
+	return nil
+}
+
+// sharedPictures lists the files directly in the folder; the networks have folders of their own inside it.
+func sharedPictures(shared string) ([]string, error) {
+	entries, err := os.ReadDir(shared)
+	if os.IsNotExist(err) {
+		return nil, nil
+	} else if err != nil {
+		return nil, err
+	}
+	var files []string
+	for _, entry := range entries {
+		if entry.Type().IsRegular() {
+			files = append(files, filepath.Join(shared, entry.Name()))
+		}
+	}
+	return files, nil
+}
+
+// forgetLostPictures makes pictures of people and groups count as missing when their file is gone, as after signing out.
+// The network's address of a picture is not kept, so it has to be asked for again.
+func (s *service) forgetLostPictures(ctx context.Context) error {
+	pictures, err := s.store.avatars(ctx)
+	if err != nil {
+		return err
+	}
+	for person, uri := range pictures {
+		if _, err = os.Stat(s.host.mediaPath(uri)); !os.IsNotExist(err) {
+			continue
+		}
+		if ghostID, ok := s.host.ParseGhostMXID(id.UserID(person)); ok {
+			ghost, err := s.bridge.GetExistingGhostByID(ctx, ghostID)
+			if err != nil {
+				return err
+			}
+			if ghost != nil {
+				ghost.AvatarID, ghost.AvatarMXC, ghost.AvatarHash, ghost.AvatarSet = "", "", [32]byte{}, false
+				if err = s.bridge.DB.Ghost.Update(ctx, ghost.Ghost); err != nil {
+					return err
+				}
+			}
+		}
+		if err = s.store.exec(ctx, `UPDATE tl_person SET avatar='' WHERE id=?1`, person); err != nil {
+			return err
+		}
+	}
+	groups, err := s.store.groupPictures(ctx)
+	if err != nil {
+		return err
+	}
+	for chat, uri := range groups {
+		if _, err = os.Stat(s.host.mediaPath(uri)); !os.IsNotExist(err) {
+			continue
+		}
+		portal, err := s.bridge.GetPortalByMXID(ctx, id.RoomID(chat))
+		if err != nil {
+			return err
+		}
+		if portal != nil {
+			portal.AvatarID, portal.AvatarMXC, portal.AvatarHash, portal.AvatarSet = "", "", [32]byte{}, false
+			if err = portal.Save(ctx); err != nil {
+				return err
+			}
+		}
+		if err = s.store.exec(ctx, `UPDATE tl_chat SET avatar='' WHERE id=?1`, chat); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// fillMine asks for the user's own picture.
+func (s *service) fillMine(ctx context.Context) {
+	user, err := s.user(ctx)
+	if err != nil {
+		return
+	}
+	if logins := user.GetUserLogins(); len(logins) > 0 {
+		s.askNetwork(ctx, logins[0], networkid.UserID(logins[0].ID))
+	}
+}
+
 func (s *service) fillChat(ctx context.Context, chat chatDTO) {
 	missing := chat.avatarURI == ""
 	if strings.HasPrefix(chat.avatarURI, combinedPrefix) {
@@ -61,6 +177,9 @@ func (s *service) fillChat(ctx context.Context, chat chatDTO) {
 		missing = err != nil
 	}
 	if !missing {
+		return
+	}
+	if chat.IsGroup && chat.avatarURI == "" && s.askGroupPicture(ctx, chat.ID) {
 		return
 	}
 	people, err := s.store.members(ctx, chat.ID)
@@ -107,6 +226,27 @@ func (s *service) fillOpenChat(ctx context.Context, chat string) {
 	}
 }
 
+// askGroupPicture asks the network for a group's own picture, at most once per start.
+func (s *service) askGroupPicture(ctx context.Context, chat string) (found bool) {
+	portal, err := s.bridge.GetPortalByMXID(ctx, id.RoomID(chat))
+	if err != nil || portal == nil {
+		return false
+	}
+	logins, err := s.bridge.GetUserLoginsInPortal(ctx, portal.PortalKey)
+	if err != nil || len(logins) == 0 || logins[0].BridgeState.GetPrevUnsent().StateEvent != status.StateConnected {
+		return false
+	}
+	if _, before := s.asked.LoadOrStore(chat, true); before {
+		return false
+	}
+	info, err := logins[0].Client.GetChatInfo(ctx, portal)
+	if err == nil && info != nil && info.Avatar != nil {
+		portal.UpdateInfo(ctx, &bridgev2.ChatInfo{Avatar: info.Avatar}, logins[0], nil, time.Time{})
+	}
+	pause(ctx, pictureEvery)
+	return portal.AvatarMXC != ""
+}
+
 // askPicture asks the network for someone's picture if there is none, at most once per start.
 func (s *service) askPicture(ctx context.Context, chat, person string) (found bool) {
 	ghostID, ok := s.host.ParseGhostMXID(id.UserID(person))
@@ -118,7 +258,15 @@ func (s *service) askPicture(ctx context.Context, chat, person string) (found bo
 		return false
 	}
 	logins, err := s.bridge.GetUserLoginsInPortal(ctx, portal.PortalKey)
-	if err != nil || len(logins) == 0 || logins[0].BridgeState.GetPrevUnsent().StateEvent != status.StateConnected {
+	if err != nil || len(logins) == 0 {
+		return false
+	}
+	return s.askNetwork(ctx, logins[0], ghostID)
+}
+
+func (s *service) askNetwork(ctx context.Context, login *bridgev2.UserLogin, ghostID networkid.UserID) (found bool) {
+	person := string(s.host.FormatGhostMXID(ghostID))
+	if s.store.avatarOf(ctx, person) != "" || login.BridgeState.GetPrevUnsent().StateEvent != status.StateConnected {
 		return false
 	}
 	if _, before := s.asked.LoadOrStore(person, true); before {
@@ -130,7 +278,7 @@ func (s *service) askPicture(ctx context.Context, chat, person string) (found bo
 	}
 	// The networks only answer for people who have no name yet, so ask as if this one had none.
 	stranger := &bridgev2.Ghost{Ghost: &database.Ghost{BridgeID: ghost.BridgeID, ID: ghost.ID}, Bridge: s.bridge}
-	info, err := logins[0].Client.GetUserInfo(ctx, stranger)
+	info, err := login.Client.GetUserInfo(ctx, stranger)
 	if err == nil && info != nil {
 		if ghost.Name != "" {
 			info.Name = nil

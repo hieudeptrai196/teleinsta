@@ -8,7 +8,8 @@ public sealed record AppSettings(
     bool IsDark = false,
     bool ShowNotifications = true,
     bool HideNotificationText = false,
-    bool TrayExplained = false);
+    bool TrayExplained = false,
+    string? Network = null);
 
 public sealed class SettingsStore(string path)
 {

@@ -28,7 +28,7 @@ internal static class FakeData
             In("Quang Huy", 69, "") with { Attachments = [new Attachment(AttachmentKind.File, "Ke-hoach-quy-1.pdf", SizeBytes: 2_457_600)] },
             In("Bảo Ngọc", 55, "Để tối mình đọc rồi góp ý nha") with { SenderAvatarPath = Path.Combine(_assets, "portrait.png") },
             Me(50, "Mình xem phần ngân sách trước") with { State = DeliveryState.Read },
-            In("Thành Đạt", 8, "Nhớ họp lúc 9h sáng mai nhé cả nhà") with { Reactions = [new Reaction("👍", 6, true), new Reaction("❤️", 2, false)] },
+            In("Thành Đạt", 8, "Nhớ họp lúc 9h sáng mai nhé @Bảo Ngọc với @quanghuy98") with { Mentions = ["@Bảo Ngọc"], Reactions = [new Reaction("👍", 6, true), new Reaction("❤️", 2, false)] },
             In("Bảo Ngọc", 3, "Nhận được rồi ạ"),
         ]);
         yield return Build(new Chat("nam", "Hoàng Nam", _messenger, false, now, UnreadCount: 2), now,
@@ -79,7 +79,7 @@ internal static class FakeData
             SentAt = now - (m.SentAt - DateTimeOffset.UnixEpoch),
         }).ToList();
         var last = messages[^1];
-        return (chat with { LastActivity = last.SentAt, Preview = last.Text, PreviewIsMine = last.IsMine, PreviewIsSeen = last.State == DeliveryState.Read }, messages);
+        return (chat with { LastActivity = last.SentAt, Preview = last.Text, PreviewIsMine = last.IsMine, PreviewIsSeen = last.State == DeliveryState.Read, PreviewSender = chat.IsGroup && !last.IsMine ? last.SenderName : null }, messages);
     }
 
     private static Message In(string sender, int minutesAgo, string text) =>

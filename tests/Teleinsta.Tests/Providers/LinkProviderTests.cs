@@ -164,6 +164,31 @@ public sealed class LinkProviderTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task OtherNetworks_StaySilent()
+    {
+        await _provider.StartAsync(_timeout);
+        _provider.SetOnly("one");
+        await _links[0].SendAsync("""{"event":"chat","data":{"id":"!b","title":"B","network":"two","networkName":"H"}}""");
+        await _links[0].SendAsync("""{"event":"message","data":{"id":"$2","chat":"!b","network":"two","sender":"B","text":"hai"}}""");
+        await _links[0].SendAsync("""{"event":"message","data":{"id":"$1","chat":"!a","network":"one","sender":"A","text":"một"}}""");
+        await foreach (var change in _provider.WatchAsync(_timeout))
+        {
+            Assert.Equal("một", Assert.IsType<MessageUpserted>(change).Message.Text);
+            break;
+        }
+    }
+
+    [Fact]
+    public async Task PreviewSenderAndMentions_ArePassedOn()
+    {
+        await _provider.StartAsync(_timeout);
+        _links[0].Results["chats"] = """[{"id":"!a","title":"Nhóm","network":"one","networkName":"M","isGroup":true,"previewSender":"Chi"}]""";
+        _links[0].Results["messages"] = """[{"id":"$1","chat":"!a","network":"one","sender":"Chi","text":"@An Bình ơi","mentions":["@An Bình"]}]""";
+        Assert.Equal("Chi", Assert.Single(await _provider.GetChatsAsync(_timeout)).PreviewSender);
+        Assert.Equal(["@An Bình"], Assert.Single(await _provider.GetMessagesAsync("one/!a", null, 1, _timeout)).Mentions);
+    }
+
+    [Fact]
     public async Task Seen_IsPassedOnForMyMessagesOnly()
     {
         await _provider.StartAsync(_timeout);

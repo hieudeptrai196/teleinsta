@@ -26,6 +26,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private bool _isLoadingOlder;
     private bool _isWindowActive = true;
     private string? _playingId;
+    private string? _myAvatarPath;
 
     public MainViewModel(IChatProvider provider, TimeProvider clock, AppearanceViewModel appearance, IFileActions files, ConnectionsViewModel? connections = null, PreferencesViewModel? preferences = null)
     {
@@ -39,6 +40,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (connections is not null)
         {
             connections.SignInNeeded += () => Notice = "Một tài khoản cần đăng nhập lại. Mở Cài đặt, chọn Kết nối tài khoản.";
+            _myAvatarPath = connections.MyAvatarPath;
+            connections.PropertyChanged += (_, e) => MyAvatarPath = e.PropertyName == nameof(connections.MyAvatarPath) ? connections.MyAvatarPath : MyAvatarPath;
         }
 
         _sender.Rejected += reason => Notice = reason;
@@ -63,6 +66,14 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>For the settings panel only: it names the networks, so themes must not show it.</summary>
     public ConnectionsViewModel? Connections { get; }
     public PreferencesViewModel Preferences { get; }
+
+    /// <summary>The user's own picture, or nothing until an account has one.</summary>
+    public string? MyAvatarPath
+    {
+        get => _myAvatarPath;
+        internal set => Set(ref _myAvatarPath, value);
+    }
+
     public ObservableCollection<ChatViewModel> Chats { get; } = [];
 
     /// <summary>
@@ -253,6 +264,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                     break;
                 case MessageUpserted(var message) when _all.TryGetValue(message.ChatId, out var chat) && chat.IsLoaded:
                     chat.Timeline.Upsert(message);
+                    chat.HasOlder |= chat.Timeline.Messages[0].Id == message.Id; // Older messages can arrive late.
                     chat.Refresh();
                     break;
             }
@@ -345,8 +357,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (!chat.IsLoaded)
         {
             chat.Timeline.Upsert(await _provider.GetMessagesAsync(chat.Id, null, PageSize, _closing.Token));
-            chat.HasOlder = chat.Timeline.Messages.Count >= PageSize;
+            chat.HasOlder = chat.Timeline.Messages.Count > 0;
             chat.IsLoaded = true;
+            if (!chat.HasOlder && Connections is { LacksHistory: true })
+            {
+                Notice = "Chưa có tin nhắn cũ của cuộc trò chuyện này. Mở Cài đặt, Kết nối tài khoản, rồi chọn Khôi phục tin cũ.";
+            }
+
             chat.Refresh();
         }
 
@@ -367,7 +384,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         try
         {
             var older = await _provider.GetMessagesAsync(chat.Id, oldest.Id, PageSize, _closing.Token);
-            chat.HasOlder = older.Count == PageSize;
+            chat.HasOlder = older.Count > 0;
             chat.Timeline.Upsert(older);
             chat.Refresh();
         }

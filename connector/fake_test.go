@@ -27,8 +27,10 @@ type fakeNetwork struct {
 	bridge  *bridgev2.Bridge
 	client  *fakeClient
 	history int
-	missed  int // messages that arrived while offline
-	sent    int // anything that would have reached the other side
+	slow    time.Duration // how long older messages take
+	skipped atomic.Bool   // encrypted history was not restored
+	missed  int           // messages that arrived while offline
+	sent    int           // anything that would have reached the other side
 	reads   int
 	last    *bridgev2.MatrixMessage
 	data    []byte // content of the last file sent
@@ -36,7 +38,7 @@ type fakeNetwork struct {
 }
 
 func (n *fakeNetwork) describe() network {
-	return network{ID: "fake", Name: "Fake", Flow: "cookies", Settings: "{}", New: func() bridgev2.NetworkConnector { return n }}
+	return network{ID: "fake", Name: "Fake", Flow: "cookies", Settings: "{}", Restore: "restore", New: func() bridgev2.NetworkConnector { return n }}
 }
 
 func (n *fakeNetwork) Init(br *bridgev2.Bridge)    { n.bridge = br }
@@ -60,7 +62,10 @@ func (n *fakeNetwork) LoadUserLogin(_ context.Context, login *bridgev2.UserLogin
 	login.Client = n.client
 	return nil
 }
-func (n *fakeNetwork) CreateLogin(_ context.Context, user *bridgev2.User, _ string) (bridgev2.LoginProcess, error) {
+func (n *fakeNetwork) CreateLogin(_ context.Context, user *bridgev2.User, flow string) (bridgev2.LoginProcess, error) {
+	if flow == "restore" {
+		return &fakeRestore{net: n}, nil
+	}
 	return &fakeLogin{user: user}, nil
 }
 func (n *fakeNetwork) SetUseDirectMedia() {}
@@ -92,11 +97,45 @@ func (l *fakeLogin) SubmitCookies(ctx context.Context, cookies map[string]string
 		CompleteParams: &bridgev2.LoginCompleteParams{UserLoginID: login.ID, UserLogin: login}}, nil
 }
 
+// fakeRestore asks for the PIN of an account that is already signed in.
+type fakeRestore struct {
+	net   *fakeNetwork
+	login *bridgev2.UserLogin
+}
+
+func (r *fakeRestore) Start(context.Context) (*bridgev2.LoginStep, error) {
+	return nil, errors.New("no account")
+}
+func (r *fakeRestore) StartWithOverride(_ context.Context, login *bridgev2.UserLogin) (*bridgev2.LoginStep, error) {
+	r.login = login
+	return &bridgev2.LoginStep{Type: bridgev2.LoginStepTypeUserInput, StepID: "pin",
+		UserInputParams: &bridgev2.LoginUserInputParams{Fields: []bridgev2.LoginInputDataField{{ID: "pin"}}}}, nil
+}
+func (r *fakeRestore) Cancel() {}
+func (r *fakeRestore) SubmitUserInput(_ context.Context, input map[string]string) (*bridgev2.LoginStep, error) {
+	if input["pin"] != "123456" {
+		return nil, errors.New("wrong")
+	}
+	r.net.skipped.Store(false)
+	return &bridgev2.LoginStep{Type: bridgev2.LoginStepTypeComplete, StepID: "done",
+		CompleteParams: &bridgev2.LoginCompleteParams{UserLoginID: r.login.ID, UserLogin: r.login}}, nil
+}
+
+func (c *fakeClient) FillBridgeState(state status.BridgeState) status.BridgeState {
+	history := "restored"
+	if c.net.skipped.Load() {
+		history = "skipped"
+	}
+	state.Info = map[string]any{"encrypted_history": history}
+	return state
+}
+
 type fakeClient struct {
 	net   *fakeNetwork
 	login *bridgev2.UserLogin
 }
 
+func init() { olderWait = 300 * time.Millisecond }
 func init() { picturesAfter, pictureEvery = []time.Duration{0, 200 * time.Millisecond}, 0 }
 
 func (n *fakeNetwork) face(person networkid.UserID) []byte {
@@ -192,10 +231,12 @@ func (c *fakeClient) FetchMessages(_ context.Context, p bridgev2.FetchMessagesPa
 			}
 			return resp, nil
 		}
-		if _, err := fmt.Sscanf(string(p.AnchorMessage.ID), "h%d", &newest); err != nil {
-			return nil, err
+		if _, err := fmt.Sscanf(string(p.AnchorMessage.ID), "h%d", &newest); err == nil {
+			newest--
 		}
-		newest--
+	}
+	if !p.Forward {
+		time.Sleep(c.net.slow)
 	}
 	oldest := max(1, newest-p.Count+1)
 	for i := oldest; i <= newest; i++ {

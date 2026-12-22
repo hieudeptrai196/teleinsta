@@ -173,6 +173,7 @@ public sealed class FakeProvider : IChatProvider
                 LastActivity = message.SentAt,
                 Preview = message.Text.Length > 0 ? message.Text : message.Attachments is [var first, ..] ? first.Name : "",
                 PreviewIsMine = message.IsMine,
+                PreviewSender = chat.IsGroup && !message.IsMine ? message.SenderName : null,
                 PreviewIsSeen = message.State == DeliveryState.Read,
                 UnreadCount = message.IsMine ? 0 : chat.UnreadCount + 1,
             });

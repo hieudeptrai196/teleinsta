@@ -111,6 +111,13 @@ public class ViewModelTests
         Assert.Equal([DeliveryState.Read, DeliveryState.Failed, DeliveryState.Read, DeliveryState.Sent], rows.Select(r => r.State));
     }
 
+    [Fact]
+    public void MyMessages_DoNotGetTheOtherPersonsPicture()
+    {
+        var rows = MessageViewModel.Create([new Message("a", "c", "Me", true, _now, "alo")], false, "An", _now, @"C:\an.png");
+        Assert.Null(rows[0].SenderAvatarPath);
+    }
+
     [Theory]
     [InlineData(5, "5")]
     [InlineData(6, "5+")]

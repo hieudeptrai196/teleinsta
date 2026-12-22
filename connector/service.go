@@ -79,11 +79,19 @@ func startService(ctx context.Context, net network, dir, key string, out *output
 			Queue: bridgeconfig.BackfillQueueConfig{Manual: true, BatchSize: 40, MaxBatches: -1},
 		},
 	}
-	s.host = newHost(s.store, out, filepath.Join(dir, "media"))
+	s.host = newHost(s.store, out, filepath.Join(dir, "media", net.ID))
 	s.host.connected = s.startFilling
 	// The library's log can contain names and IDs, so nothing is logged.
 	s.bridge = bridgev2.NewBridge(networkid.BridgeID(net.ID), wrapped, zerolog.Nop(), config, s.host, connector, commands.NewProcessor)
 	if err = s.bridge.StartConnectors(ctx); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	if err = s.takeSharedPictures(ctx, filepath.Join(dir, "media")); err != nil {
+		_ = db.Close()
+		return nil, err
+	}
+	if err = s.forgetLostPictures(ctx); err != nil {
 		_ = db.Close()
 		return nil, err
 	}
@@ -139,6 +147,54 @@ func (s *service) startLogin(ctx context.Context) (*stepDTO, error) {
 		return nil, err
 	}
 	return s.toStep(step)
+}
+
+// startRestore asks for what is needed to get encrypted history back, without signing in again.
+func (s *service) startRestore(ctx context.Context) (*stepDTO, error) {
+	s.loginLock.Lock()
+	defer s.loginLock.Unlock()
+	user, err := s.user(ctx)
+	if err != nil {
+		return nil, err
+	}
+	logins := user.GetUserLogins()
+	if len(logins) == 0 || s.net.Restore == "" {
+		return nil, errors.New("nothing to restore")
+	}
+	login, err := s.bridge.Network.CreateLogin(ctx, user, s.net.Restore)
+	if err != nil {
+		return nil, err
+	}
+	restore, ok := login.(bridgev2.LoginProcessWithOverride)
+	if !ok {
+		return nil, errors.New("nothing to restore")
+	}
+	step, err := restore.StartWithOverride(ctx, logins[0])
+	if err != nil {
+		return nil, err
+	}
+	if s.login != nil {
+		s.login.Cancel()
+	}
+	s.login = login
+	return s.toStep(step)
+}
+
+// history says whether encrypted history was restored: available, skipped, restored, or nothing if there is none.
+func (s *service) history(ctx context.Context) string {
+	user, err := s.user(ctx)
+	if err != nil {
+		return ""
+	}
+	for _, login := range user.GetUserLogins() {
+		return historyOf(login.FillBridgeState(login.BridgeState.GetPrevUnsent()))
+	}
+	return ""
+}
+
+func historyOf(state status.BridgeState) string {
+	history, _ := state.Info["encrypted_history"].(string)
+	return history
 }
 
 func (s *service) cancelLogin() {
@@ -236,7 +292,11 @@ func (s *service) signOut(ctx context.Context) error {
 			return err
 		}
 	}
-	return os.RemoveAll(s.host.mediaDir)
+	if err = os.RemoveAll(s.host.mediaDir); err != nil {
+		return err
+	}
+	s.asked.Clear()
+	return s.forgetLostPictures(ctx)
 }
 
 // messages reads stored messages, and asks the network for older ones when the stored ones run out.
@@ -256,10 +316,18 @@ func (s *service) messages(ctx context.Context, chat, before string, limit int) 
 		return nil, err
 	}
 	// A chat with something to show opens at once; older messages are fetched when scrolling up.
-	needsOlder := len(found) < limit && (before != "" || len(found) == 0)
-	if needsOlder && s.fetchOlder(ctx, chat) == nil {
+	if len(found) < limit && (before != "" || len(found) == 0) {
+		s.host.shown.Delete(chat) // The answer will contain them.
+		_ = s.fetchOlder(ctx, chat)
+		// From here on whatever arrives is reported, so nothing is missed between this and reading again.
+		s.host.shown.Store(chat, true)
 		if found, err = s.store.messages(ctx, chat, before, limit); err != nil {
 			return nil, err
+		}
+	} else {
+		s.host.shown.Store(chat, true)
+		if len(found) < limit {
+			s.host.background.Go(func() { _ = s.fetchOlder(s.bridge.BackgroundCtx, chat) })
 		}
 	}
 	for i := range found {
@@ -270,6 +338,9 @@ func (s *service) messages(ctx context.Context, chat, before string, limit int) 
 	}
 	return found, nil
 }
+
+// olderWait is how long a chat waits for older messages before it opens without them.
+var olderWait = 15 * time.Second
 
 func (s *service) fetchOlder(ctx context.Context, chat string) error {
 	portal, err := s.bridge.GetPortalByMXID(ctx, id.RoomID(chat))
@@ -284,11 +355,12 @@ func (s *service) fetchOlder(ctx context.Context, chat string) error {
 	if task, err := s.bridge.DB.BackfillTask.GetNextForPortal(ctx, portal.PortalKey, false); err != nil || task == nil {
 		return errors.New("nothing older")
 	}
-	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
-	defer cancel()
+	// The request goes on after the chat has opened; what it finds is then reported as it arrives.
+	request, cancel := context.WithTimeout(s.bridge.BackgroundCtx, 2*time.Minute)
 	done := make(chan error, 1)
 	go s.bridge.WakeupBackfillQueue(&bridgev2.ManualBackfill{
-		Source: logins[0], Portal: portal, RequestCtx: ctx, DoneCallback: func(err error) {
+		Source: logins[0], Portal: portal, RequestCtx: request, DoneCallback: func(err error) {
+			cancel()
 			select {
 			case done <- err:
 			default:
@@ -298,6 +370,8 @@ func (s *service) fetchOlder(ctx context.Context, chat string) error {
 	select {
 	case err = <-done:
 		return err
+	case <-time.After(olderWait):
+		return errors.New("still loading")
 	case <-ctx.Done():
 		return ctx.Err()
 	}

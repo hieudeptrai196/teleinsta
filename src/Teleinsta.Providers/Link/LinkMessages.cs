@@ -6,10 +6,14 @@ namespace Teleinsta.Providers.Link;
 
 // The JSON lines exchanged with connector/. Its protocol.go is the other half.
 
-public sealed record LinkNetwork(string Id, string Name, bool SignedIn);
+/// <param name="Avatar">The picture of the user's own account, a local file.</param>
+/// <param name="History">Of encrypted chats: "available", "skipped" or "restored". Null if the network has none.</param>
+public sealed record LinkNetwork(string Id, string Name, bool SignedIn, string? Avatar = null, string? History = null);
+
+public sealed record LinkProfile(string Network, string? Avatar = null);
 
 /// <summary>How the connection to one network is doing. <see cref="State"/> uses the connector's own words.</summary>
-public sealed record LinkState(string Network, string State, string? Error = null, string? Name = null)
+public sealed record LinkState(string Network, string State, string? Error = null, string? Name = null, string? History = null)
 {
     public bool IsConnected => State == "CONNECTED";
     public bool NeedsSignIn => State is "BAD_CREDENTIALS" or "LOGGED_OUT";
@@ -62,11 +66,13 @@ internal sealed record LinkChat(
     bool IsPinned,
     bool IsMuted,
     int Members,
-    string? Avatar)
+    string? Avatar,
+    string? PreviewSender)
 {
     public Chat ToCore() => new(
         $"{Network}/{Id}", Title, new ChatNetwork(Network, NetworkName), IsGroup, LinkJson.Time(LastActivity),
-        Preview, Unread, IsPinned, IsMuted, MemberCount: Members, PreviewIsMine: PreviewIsMine, AvatarPath: Avatar, PreviewIsSeen: PreviewSeen);
+        Preview, Unread, IsPinned, IsMuted, MemberCount: Members, PreviewIsMine: PreviewIsMine, AvatarPath: Avatar, PreviewIsSeen: PreviewSeen,
+        PreviewSender: PreviewSender);
 }
 
 internal sealed record LinkAttachment(string Kind, string Name, string? Path, long Size, long Duration, string? Uri)
@@ -97,7 +103,8 @@ internal sealed record LinkMessage(
     IReadOnlyList<LinkReaction>? Reactions,
     string? ReplyTo,
     bool Seen,
-    string? SenderAvatar)
+    string? SenderAvatar,
+    IReadOnlyList<string>? Mentions)
 {
     public Message ToCore() => new(Id, $"{Network}/{Chat}", Sender, IsMine, LinkJson.Time(SentAt), Text)
     {
@@ -106,6 +113,7 @@ internal sealed record LinkMessage(
         ReplyToId = ReplyTo,
         State = IsMine && Seen ? DeliveryState.Read : DeliveryState.Sent,
         SenderAvatarPath = SenderAvatar,
+        Mentions = Mentions ?? [],
     };
 }
 

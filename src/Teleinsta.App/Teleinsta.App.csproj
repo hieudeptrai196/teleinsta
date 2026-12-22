@@ -9,6 +9,8 @@
     <AssemblyTitle>Tin nhắn</AssemblyTitle>
     <Product>Tin nhắn</Product>
     <Company>Tin nhắn</Company>
+    <!-- The program file and shortcuts. The window, taskbar and tray use the icon of the theme. -->
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
   <ItemGroup>

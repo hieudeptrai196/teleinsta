@@ -37,6 +37,7 @@ public sealed record MessageViewModel
     public required string? ReplyText { get; init; }
     public required EquatableList<AttachmentViewModel> Attachments { get; init; }
     public required EquatableList<Reaction> Reactions { get; init; }
+    public required EquatableList<string> Mentions { get; init; }
 
     public bool HasText => Text.Length > 0;
 
@@ -69,8 +70,8 @@ public sealed record MessageViewModel
                 IsGroupChat = isGroup,
                 SenderName = message.SenderName,
                 SenderInitials = Labels.Initials(message.SenderName),
-                SenderColorIndex = Labels.ColorIndex(isGroup ? message.SenderName : chatTitle),
-                SenderAvatarPath = message.SenderAvatarPath ?? (isGroup ? null : chatAvatar),
+                SenderColorIndex = Labels.ColorIndex(isGroup || message.IsMine ? message.SenderName : chatTitle),
+                SenderAvatarPath = message.SenderAvatarPath ?? (isGroup || message.IsMine ? null : chatAvatar),
                 IsFirstInRun = !SameRun(previous, message),
                 IsLastInRun = !SameRun(message, next),
                 DateLabel = previous?.SentAt.Date == message.SentAt.Date ? null : Labels.Day(message.SentAt, now),
@@ -81,6 +82,7 @@ public sealed record MessageViewModel
                 ReplyText = message.ReplyToId is null ? null : original is null ? "Tin nhắn trước đó" : Summary(original),
                 Attachments = new([.. message.Attachments.Select(ToViewModel)]),
                 Reactions = new(message.Reactions),
+                Mentions = new(message.Mentions),
             });
         }
 

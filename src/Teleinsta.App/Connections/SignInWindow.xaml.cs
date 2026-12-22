@@ -15,20 +15,25 @@ namespace Teleinsta.App.Connections;
 public partial class SignInWindow : Window
 #pragma warning restore CA1001
 {
+    private static readonly string _allBrowserData = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Teleinsta", "signin");
+
     private readonly LinkProvider _link;
     private readonly LinkNetwork _network;
+    private readonly bool _restore;
     private readonly string _browserData;
     private readonly CancellationTokenSource _closing = new();
     private readonly List<Window> _popups = [];
     private CoreWebView2Environment? _environment;
     private bool _done;
 
-    public SignInWindow(LinkProvider link, LinkNetwork network)
+    /// <param name="restore">Only get older messages back; the account is signed in already.</param>
+    public SignInWindow(LinkProvider link, LinkNetwork network, bool restore = false)
     {
         _link = link;
         _network = network;
-        _browserData = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Teleinsta", "signin", Guid.NewGuid().ToString("N"));
+        _restore = restore;
+        _browserData = Path.Combine(_allBrowserData, Guid.NewGuid().ToString("N"));
         InitializeComponent();
         Address.Text = network.Name;
         Loaded += async (_, _) => await RunAsync();
@@ -60,8 +65,10 @@ public partial class SignInWindow : Window
     {
         try
         {
-            Say("Đang mở trang đăng nhập…");
-            var step = await _link.StartSignInAsync(_network.Id, _closing.Token);
+            Say(_restore ? "Đang chuẩn bị…" : "Đang mở trang đăng nhập…");
+            var step = _restore
+                ? await _link.StartRestoreAsync(_network.Id, _closing.Token)
+                : await _link.StartSignInAsync(_network.Id, _closing.Token);
             while (step.Type != "done")
             {
                 var values = step.Type == "browser" ? await BrowseAsync(step) : await AskAsync(step);
@@ -90,7 +97,10 @@ public partial class SignInWindow : Window
             }
 
             Browser.Visibility = Visibility.Collapsed;
-            Say($"Chưa kết nối được. Nếu trang yêu cầu xác minh, hãy làm xong trong trình duyệt hoặc điện thoại rồi thử lại.\n\nMã lỗi: {(e is LinkException ? e.Message : e.GetType().Name)}");
+            var problem = _restore
+                ? "Chưa khôi phục được. Hãy đợi tài khoản kết nối xong rồi thử lại."
+                : "Chưa kết nối được. Nếu trang yêu cầu xác minh, hãy làm xong trong trình duyệt hoặc điện thoại rồi thử lại.";
+            Say($"{problem}\n\nMã lỗi: {(e is LinkException ? e.Message : e.GetType().Name)}");
             AddButton("Thử lại", () => _ = RunAsync());
         }
     }
@@ -137,16 +147,17 @@ public partial class SignInWindow : Window
             return;
         }
 
-        _environment = await CoreWebView2Environment.CreateAsync(null, _browserData);
+        // Not a private window: that blocks cookies between sites, which signing in to one site through another needs.
+        // Instead every sign-in gets its own empty profile, deleted when the window closes.
+        _environment = await CoreWebView2Environment.CreateAsync(
+            null, _browserData, new CoreWebView2EnvironmentOptions { EnableTrackingPrevention = false });
         var web = await StartAsync(Browser, _environment);
         web.SourceChanged += (_, _) => Address.Text = Site(web.Source);
     }
 
     private async Task<CoreWebView2> StartAsync(WebView2 browser, CoreWebView2Environment environment)
     {
-        var options = environment.CreateCoreWebView2ControllerOptions();
-        options.IsInPrivateModeEnabled = true;
-        await browser.EnsureCoreWebView2Async(environment, options);
+        await browser.EnsureCoreWebView2Async(environment);
         var web = browser.CoreWebView2;
         web.Settings.AreDevToolsEnabled = false;
         web.Settings.IsStatusBarEnabled = false;
@@ -270,12 +281,17 @@ public partial class SignInWindow : Window
             await Task.WhenAny(exited.Task, Task.Delay(5000));
         }
 
-        var root = Path.GetDirectoryName(_browserData)!;
-        for (var attempt = 0; attempt < 10 && Directory.Exists(root); attempt++)
+        await DeleteLeftoversAsync();
+    }
+
+    /// <summary>Removes the browser data of every sign-in, also after a crash. Call only while no sign-in window is open.</summary>
+    public static async Task DeleteLeftoversAsync()
+    {
+        for (var attempt = 0; attempt < 10 && Directory.Exists(_allBrowserData); attempt++)
         {
             try
             {
-                Directory.Delete(root, recursive: true); // Also anything a crash left behind.
+                Directory.Delete(_allBrowserData, recursive: true);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {

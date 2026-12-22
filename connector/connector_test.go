@@ -270,6 +270,62 @@ func TestLoadsOlderHistoryInOrder(t *testing.T) {
 	}
 }
 
+// A chat that has only just got a message must not look as if that was all.
+func TestFillsUpAShortChat(t *testing.T) {
+	net := &fakeNetwork{}
+	c := open(t, tempDir(t), net.describe())
+	c.signIn()
+	net.client.receive("an", "m1", "an", time.Now(), text("mới"))
+	chat := c.wait("message", withText("mới"))["chat"].(string)
+	net.history = 5
+	if got := c.messages(chat, "", 30); len(got) != 1 {
+		t.Fatalf("must open at once, got %d", len(got))
+	}
+	c.wait("message", withText("tin 1"))
+	c.wait("message", withText("tin 5"))
+}
+
+// The app only asks once, so what arrives after the answer has to be reported.
+func TestReportsHistoryThatArrivesLate(t *testing.T) {
+	net := &fakeNetwork{slow: time.Second}
+	c := open(t, tempDir(t), net.describe())
+	c.signIn()
+	net.client.login.QueueRemoteEvent(&simplevent.ChatResync{
+		EventMeta: net.client.meta(bridgev2.RemoteEventChatResync, "an", "an", start), LatestMessageTS: start,
+	})
+	chat := c.wait("chat", func(map[string]any) bool { return true })["id"].(string)
+	net.history = 5
+	if got := c.messages(chat, "", 30); len(got) != 0 {
+		t.Fatalf("got %d messages already", len(got))
+	}
+	c.wait("message", withText("tin 1"))
+	c.wait("message", withText("tin 5"))
+}
+
+func TestRestoresHistoryWithoutSigningInAgain(t *testing.T) {
+	net := &fakeNetwork{}
+	net.skipped.Store(true)
+	c := open(t, tempDir(t), net.describe())
+	history := func() any {
+		return c.ok(map[string]any{"op": "networks"}).([]any)[0].(map[string]any)["history"]
+	}
+	if _, message := c.call(map[string]any{"op": "restore", "network": "fake"}); message == "" {
+		t.Fatal("restored without an account")
+	}
+	c.signIn()
+	c.wait("state", func(m map[string]any) bool { return m["history"] == "skipped" })
+	if history() != "skipped" {
+		t.Fatalf("wrong state: %v", history())
+	}
+	if step := c.ok(map[string]any{"op": "restore", "network": "fake"}).(map[string]any); step["type"] != "input" {
+		t.Fatalf("unexpected step: %v", step)
+	}
+	step := c.ok(map[string]any{"op": "submit", "network": "fake", "values": map[string]string{"_form": "1", "pin": "123456"}}).(map[string]any)
+	if step["type"] != "done" || history() != "restored" {
+		t.Fatalf("not restored: %v %v", step, history())
+	}
+}
+
 func TestReportsMessagesMissedWhileOffline(t *testing.T) {
 	dir := tempDir(t)
 	net := &fakeNetwork{}

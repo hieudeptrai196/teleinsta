@@ -34,6 +34,10 @@ public sealed class ChatViewModel(Chat chat, TimeProvider clock) : ObservableObj
     public string Preview => Chat.Preview;
     public bool PreviewIsMine => Chat.PreviewIsMine;
 
+    /// <summary>Who wrote the newest message, in groups only and never me.</summary>
+    public string? PreviewSender => Chat.PreviewSender;
+    public bool HasPreviewSender => !string.IsNullOrEmpty(Chat.PreviewSender);
+
     /// <summary>How my newest message is doing. Until messages are loaded only the chat itself tells whether it was seen.</summary>
     public DeliveryState PreviewState => Messages is [.., { IsMine: true } newest] ? newest.State
         : Messages.Count == 0 && Chat is { PreviewIsMine: true, PreviewIsSeen: true } ? DeliveryState.Read : DeliveryState.Sent;

@@ -45,6 +45,7 @@ type host struct {
 
 	outgoing    sync.Map // event ID -> *outgoing
 	background  sync.WaitGroup
+	shown       sync.Map // chats whose newest messages the app has asked for
 	downloads   chan struct{}
 	downloading sync.Map
 }
@@ -103,7 +104,7 @@ func (h *host) NewUserIntent(_ context.Context, userID id.UserID, _ string) (bri
 
 func (h *host) SendBridgeStatus(_ context.Context, state *status.BridgeState) error {
 	h.out.event("state", stateDTO{
-		Network: h.store.net.ID, State: string(state.StateEvent), Error: string(state.Error), Name: neutralName(state.RemoteName),
+		Network: h.store.net.ID, State: string(state.StateEvent), Error: string(state.Error), Name: neutralName(state.RemoteName), History: historyOf(*state),
 	})
 	if state.StateEvent == status.StateConnected {
 		h.connected()
@@ -204,7 +205,7 @@ func (h *host) BatchSend(ctx context.Context, roomID id.RoomID, req *mautrix.Req
 		}
 		changed = append(changed, seen)
 	}
-	if catchingUp {
+	if _, shown := h.shown.Load(string(roomID)); catchingUp || shown {
 		for _, message := range changed {
 			h.messageChanged(ctx, message)
 		}
@@ -266,6 +267,30 @@ func (h *host) messageChanged(ctx context.Context, messageID string) {
 	}
 }
 
+// myself returns the person the library knows the user as, or nothing without an account.
+func (h *host) myself(ctx context.Context) string {
+	user, err := h.bridge.GetUserByMXID(ctx, me)
+	if err != nil {
+		return ""
+	}
+	for _, login := range user.GetUserLogins() {
+		return string(h.FormatGhostMXID(networkid.UserID(login.ID)))
+	}
+	return ""
+}
+
+func (h *host) myPicture(ctx context.Context) string {
+	return h.picture(h.store.avatarOf(ctx, h.myself(ctx)), h.myPictureChanged)
+}
+
+func (h *host) myPictureChanged(ctx context.Context) {
+	path := h.myPicture(ctx)
+	if path == "" && h.store.avatarOf(ctx, h.myself(ctx)) != "" {
+		return // Reported once it is downloaded.
+	}
+	h.out.event("me", meDTO{Network: h.store.net.ID, Avatar: path})
+}
+
 func (h *host) mediaPath(uri string) string {
 	return filepath.Join(h.mediaDir, hash(uri))
 }
@@ -273,6 +298,7 @@ func (h *host) mediaPath(uri string) string {
 // present fills in the local paths of pictures and starts downloading the missing ones.
 func (h *host) present(ctx context.Context, m *messageDTO) {
 	m.SenderAvatar = h.picture(h.store.avatarOf(ctx, m.senderID), nil)
+	m.Mentions = h.store.mentions(ctx, m.Chat, m.Text)
 	for i := range m.Attachments {
 		a := &m.Attachments[i]
 		if a.Kind != "image" || a.URI == "" {
@@ -349,6 +375,10 @@ func (h *host) fetch(ctx context.Context, uri string) error {
 
 // saveMedia only makes the file visible under its final name once it is complete.
 func (h *host) saveMedia(uri string, write func(*os.File) error) error {
+	// Signing out deletes the folder.
+	if err := os.MkdirAll(h.mediaDir, 0o700); err != nil {
+		return err
+	}
 	file, err := os.CreateTemp(h.mediaDir, "part-*")
 	if err != nil {
 		return err
@@ -508,6 +538,9 @@ func (a *actor) SetAvatarURL(ctx context.Context, uri id.ContentURIString) error
 	if err := a.host.store.exec(ctx, `INSERT INTO tl_person (id, name, avatar) VALUES (?1, '', ?2) ON CONFLICT (id) DO UPDATE SET avatar=excluded.avatar`,
 		string(a.id), string(uri)); err != nil {
 		return err
+	}
+	if string(a.id) == a.host.myself(ctx) {
+		a.host.myPictureChanged(ctx)
 	}
 	chats, err := a.host.store.directChatsWith(ctx, string(a.id))
 	for _, chat := range chats {

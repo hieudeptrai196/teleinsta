@@ -80,6 +80,124 @@ public sealed class ConnectionTests : IAsyncDisposable
         Assert.Null(main.Notice);
     });
 
+    private const string BothSignedIn = """[{"id":"one","name":"Mạng Một","signedIn":true,"avatar":"C:\\mot"},{"id":"two","name":"Mạng Hai","signedIn":true,"avatar":"C:\\hai"}]""";
+    private const string ChatsOfBoth = """[{"id":"!a","title":"An","network":"one","networkName":"M"},{"id":"!b","title":"Bình","network":"two","networkName":"H"}]""";
+
+    [Fact]
+    public Task OnlyOneNetworkIsUsedAtATime() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = BothSignedIn;
+        _script.Results["chats"] = ChatsOfBoth;
+        _script.Results["messages"] = "[]";
+        await _link.StartAsync(_timeout);
+        string? remembered = null;
+        var connections = new ConnectionsViewModel(
+            _link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true, "two", id => remembered = id);
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        Assert.Equal("Bình", Assert.Single(main.Chats).Title);
+        Assert.Equal(@"C:\hai", main.MyAvatarPath);
+        Assert.Equal((true, false), (connections.Items[0].CanUse, connections.Items[1].CanUse));
+        main.OpenChatCommand.Execute(main.Chats[0]);
+
+        connections.UseCommand.Execute(connections.Items[0]);
+        await UntilAsync(() => main.Chats is [{ Title: "An" }]);
+        Assert.Null(main.SelectedChat); // A reply can not go to the network that is no longer shown.
+        Assert.Equal(@"C:\mot", main.MyAvatarPath);
+        Assert.Equal("one", remembered);
+
+        await _script.SendAsync("""{"event":"state","data":{"network":"two","state":"LOGGED_OUT"}}""");
+        await UntilAsync(() => connections.Items[1].State is not null);
+        Assert.Null(main.Notice); // Not in use, so it does not disturb.
+    });
+
+    [Fact]
+    public Task DisconnectingTheNetworkInUse_GoesToTheOther() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = BothSignedIn;
+        _script.Results["chats"] = ChatsOfBoth;
+        await _link.StartAsync(_timeout);
+        var connections = new ConnectionsViewModel(_link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true);
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        Assert.Equal("An", Assert.Single(main.Chats).Title);
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":false},{"id":"two","name":"Mạng Hai","signedIn":true,"avatar":"C:\\hai"}]""";
+        connections.DisconnectCommand.Execute(connections.Items[0]);
+        await UntilAsync(() => main.Chats is [{ Title: "Bình" }]);
+        Assert.Equal(@"C:\hai", main.MyAvatarPath);
+    });
+
+    [Fact]
+    public Task ANewlyConnectedNetwork_IsUsedAtOnce() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true},{"id":"two","name":"Mạng Hai","signedIn":false}]""";
+        _script.Results["chats"] = ChatsOfBoth;
+        await _link.StartAsync(_timeout);
+        var connections = new ConnectionsViewModel(_link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true);
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        _script.Results["networks"] = BothSignedIn;
+        connections.ConnectCommand.Execute(connections.Items[1]);
+        await UntilAsync(() => main.Chats is [{ Title: "Bình" }]);
+        Assert.True(connections.Items[1].IsActive);
+    });
+
+    [Fact]
+    public Task SkippedHistory_CanBeRestoredLater() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true,"history":"skipped"}]""";
+        _script.Results["messages"] = "[]";
+        await _link.StartAsync(_timeout);
+        LinkNetwork? restored = null;
+        var connections = new ConnectionsViewModel(
+            _link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true,
+            restore: network =>
+            {
+                restored = network;
+                return Task.CompletedTask;
+            });
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        Assert.True(connections.Items[0].CanRestore);
+        main.OpenChatCommand.Execute(main.Chats[0]);
+        await UntilAsync(() => main.Notice is not null); // An empty chat says why it is empty.
+        Assert.Contains("Khôi phục tin cũ", main.Notice, StringComparison.Ordinal);
+
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true,"history":"restored"}]""";
+        connections.RestoreCommand.Execute(connections.Items[0]);
+        await UntilAsync(() => !connections.Items[0].CanRestore);
+        Assert.Equal("one", restored?.Id);
+        await _script.SendAsync("""{"event":"state","data":{"network":"one","state":"CONNECTED","history":"available"}}""");
+        await UntilAsync(() => connections.Items[0].CanRestore);
+    });
+
+    [Fact]
+    public Task HistoryThatArrivesLate_IsShownAndCanBeContinued() => OneThread.RunAsync(async () =>
+    {
+        _script.Results["messages"] = "[]";
+        await _link.StartAsync(_timeout);
+        using var main = CreateMain(_link);
+        await main.StartAsync();
+        main.OpenChatCommand.Execute(main.Chats[0]);
+        await UntilAsync(() => main.SelectedChat!.IsLoaded);
+        await _script.SendAsync("""{"event":"message","data":{"id":"$1","chat":"!a","network":"one","sender":"A","text":"tin cũ","sentAt":1000}}""");
+        await UntilAsync(() => main.SelectedChat!.Messages.Count == 1);
+        Assert.True(main.LoadOlderCommand.CanExecute(null));
+        main.LoadOlderCommand.Execute(null);
+        await UntilAsync(() => !main.LoadOlderCommand.CanExecute(null)); // Nothing older came back.
+    });
+
+    [Fact]
+    public Task MyPicture_ArrivesLater() => OneThread.RunAsync(async () =>
+    {
+        await _link.StartAsync(_timeout);
+        var connections = new ConnectionsViewModel(_link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true);
+        using var main = CreateMain(_link, connections);
+        Assert.Null(main.MyAvatarPath);
+        await _script.SendAsync("""{"event":"me","data":{"network":"one","avatar":"C:\\mot"}}""");
+        await UntilAsync(() => main.MyAvatarPath == @"C:\mot");
+    });
+
     [Fact]
     public async Task Disconnect_AsksFirst()
     {

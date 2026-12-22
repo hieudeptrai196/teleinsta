@@ -41,7 +41,7 @@ try {
     New-Zip (Join-Path $root 'connector') (Join-Path $app 'connector\source.zip') '\.(exe|db|log|txt)$'
 
     New-Zip $app $zip ''
-    & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$setup" "/resource:$zip,app.zip" `
+    & $compiler /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 "/out:$setup" "/win32icon:$root\src\Teleinsta.App\Assets\app.ico" "/resource:$zip,app.zip" `
         /r:System.dll /r:System.Core.dll /r:Microsoft.CSharp.dll /r:System.Windows.Forms.dll /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll `
         "$PSScriptRoot\installer\Setup.cs"
     if ($LASTEXITCODE -ne 0) { throw 'installer failed' }
