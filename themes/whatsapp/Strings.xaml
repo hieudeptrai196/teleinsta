@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib">
+  <s:String x:Key="Search" xml:space="preserve">Tìm kiếm</s:String>
+  <s:String x:Key="Placeholder" xml:space="preserve">Nhắn cho </s:String>
+  <s:String x:Key="PickChat" xml:space="preserve">Chọn một đoạn chat để bắt đầu</s:String>
+  <s:String x:Key="NoMessages" xml:space="preserve">Chưa có tin nhắn nào</s:String>
+  <s:String x:Key="Reply" xml:space="preserve">Trả lời</s:String>
+  <s:String x:Key="React" xml:space="preserve">Thả tim</s:String>
+  <s:String x:Key="ReactMore" xml:space="preserve">Cảm xúc khác</s:String>
+  <s:String x:Key="SaveFile" xml:space="preserve">Tải xuống...</s:String>
+  <s:String x:Key="NotSent" xml:space="preserve">Chưa gửi được</s:String>
+  <s:String x:Key="NotSure" xml:space="preserve">Chưa rõ đã gửi hay chưa</s:String>
+  <s:String x:Key="Shared" xml:space="preserve">Liên kết được chia sẻ</s:String>
+  <s:String x:Key="Chats" xml:space="preserve">Đoạn chat</s:String>
+  <s:String x:Key="All" xml:space="preserve">Tất cả</s:String>
+  <s:String x:Key="Unread" xml:space="preserve">Chưa đọc</s:String>
+  <s:String x:Key="Personal" xml:space="preserve">Cá nhân</s:String>
+  <s:String x:Key="Groups" xml:space="preserve">Nhóm</s:String>
+  <s:String x:Key="Members" xml:space="preserve"> thành viên</s:String>
+  <s:String x:Key="Online" xml:space="preserve">trực tuyến</s:String>
+  <s:String x:Key="Attach" xml:space="preserve">Đính kèm tệp</s:String>
+  <s:String x:Key="Settings" xml:space="preserve">Cài đặt</s:String>
+</ResourceDictionary>

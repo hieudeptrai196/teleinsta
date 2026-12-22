@@ -1,0 +1,8 @@
+{
+  "id": "whatsapp",
+  "name": "WhatsApp",
+  "contractVersion": 1,
+  "windowTitle": "WhatsApp",
+  "icon": "assets/app.ico",
+  "notificationStyle": "whatsapp"
+}

@@ -50,8 +50,10 @@ public sealed class ControlTests
     }
 
     [Theory]
+    [InlineData("lark")]
     [InlineData("slack")]
     [InlineData("teams")]
+    [InlineData("whatsapp")]
     [InlineData("telegram")]
     [InlineData("zalo")]
     public void ThemeIcons_AreSharpInTheSettings(string theme) => OnUiThread(() =>

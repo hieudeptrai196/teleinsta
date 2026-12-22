@@ -21,7 +21,7 @@ public sealed class ThemeTests : IDisposable
     {
         var catalog = ThemeCatalog.Scan(_builtIn);
         Assert.Empty(catalog.Problems);
-        Assert.Equal(["slack", "teams", "telegram", "zalo"], catalog.Packages.Select(p => p.Id).Order());
+        Assert.Equal(["lark", "slack", "teams", "telegram", "whatsapp", "zalo"], catalog.Packages.Select(p => p.Id).Order());
         foreach (var package in catalog.Packages)
         {
             ThemeLoader.Load(package, dark);

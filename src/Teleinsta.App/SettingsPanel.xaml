@@ -236,144 +236,161 @@
           </Image>
           <TextBlock Text="Cài đặt" FontSize="20" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center" />
         </DockPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-          <StackPanel Margin="20,0,20,16">
-            <TextBlock Text="Giao diện" Style="{StaticResource Heading}" Margin="4,4,0,4" />
-            <ItemsControl ItemsSource="{Binding Appearance.Themes}" Margin="-4,0" Focusable="False">
-              <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <Button Style="{StaticResource ThemeCard}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
-                          Command="{Binding DataContext.Appearance.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <ItemsControl ItemsSource="{Binding Appearance.Problems}" Margin="4,0" Focusable="False">
-              <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                  <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#D9534F" Margin="0,3">
-                    <Run Text="{Binding Package, Mode=OneWay}" FontWeight="SemiBold" />
-                    <Run Text="{Binding Reason, Mode=OneWay}" />
-                  </TextBlock>
-                </DataTemplate>
-              </ItemsControl.ItemTemplate>
-            </ItemsControl>
-            <Border Style="{StaticResource Group}" Margin="0,4,0,0">
-              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Appearance.IsDark}">
-                <StackPanel Orientation="Horizontal">
-                  <Path Style="{StaticResource Icon}" Data="{StaticResource Moon}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                  <TextBlock Text="Chế độ tối" VerticalAlignment="Center" />
-                </StackPanel>
-              </CheckBox>
-            </Border>
-
-            <TextBlock Text="Tài khoản" Style="{StaticResource Heading}" />
-            <Border Style="{StaticResource Group}">
-              <StackPanel>
-                <StackPanel>
-                  <StackPanel.Style>
-                    <Style TargetType="StackPanel">
-                      <Style.Triggers>
-                        <DataTrigger Binding="{Binding Connections}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                      </Style.Triggers>
-                    </Style>
-                  </StackPanel.Style>
-                  <!-- Networks are named only after this is clicked. -->
-                  <Button Style="{StaticResource Row}" Command="{Binding Connections.ToggleCommand}" AutomationProperties.Name="Kết nối tài khoản">
-                    <DockPanel>
-                      <Path Style="{StaticResource Icon}" Data="{StaticResource Link}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                      <Path DockPanel.Dock="Right" Data="{StaticResource Chevron}" Stroke="{DynamicResource MutedTextBrush}" Width="16" Height="16" RenderTransformOrigin="0.5,0.5">
-                        <Path.Style>
-                          <Style TargetType="Path" BasedOn="{StaticResource Icon}">
-                            <Style.Triggers>
-                              <DataTrigger Binding="{Binding Connections.IsOpen}" Value="True">
-                                <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="180" /></Setter.Value></Setter>
-                              </DataTrigger>
-                            </Style.Triggers>
-                          </Style>
-                        </Path.Style>
-                      </Path>
-                      <TextBlock Text="Kết nối tài khoản" VerticalAlignment="Center" />
-                    </DockPanel>
-                  </Button>
-                  <StackPanel Margin="12,0,12,12" Visibility="{Binding Connections.IsOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
-                    <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
-                               Text="Mỗi lúc chỉ dùng một tài khoản. Tài khoản kia không hiện chat và không báo tin." />
-                    <ItemsControl ItemsSource="{Binding Connections.Items}" ItemTemplate="{StaticResource Account}" Focusable="False" />
-                    <TextBlock Text="{Binding Connections.Problem}" FontSize="13" Foreground="#D9534F" TextWrapping="Wrap">
-                      <TextBlock.Style>
-                        <Style TargetType="TextBlock">
-                          <Setter Property="Margin" Value="0,8,0,0" />
-                          <Style.Triggers>
-                            <DataTrigger Binding="{Binding Connections.Problem}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
-                          </Style.Triggers>
-                        </Style>
-                      </TextBlock.Style>
+        <!-- The link comes last so that Tab reaches it last. -->
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <StackPanel Margin="20,0,20,16">
+              <TextBlock Text="Giao diện" Style="{StaticResource Heading}" Margin="4,4,0,4" />
+              <ItemsControl ItemsSource="{Binding Appearance.Themes}" Margin="-4,0" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource ThemeCard}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Name}"
+                            Command="{Binding DataContext.Appearance.SelectCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding Appearance.Problems}" Margin="4,0" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock TextWrapping="Wrap" FontSize="13" Foreground="#D9534F" Margin="0,3">
+                      <Run Text="{Binding Package, Mode=OneWay}" FontWeight="SemiBold" />
+                      <Run Text="{Binding Reason, Mode=OneWay}" />
                     </TextBlock>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Border Style="{StaticResource Group}" Margin="0,4,0,0">
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Appearance.IsDark}">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource Moon}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                    <TextBlock Text="Chế độ tối" VerticalAlignment="Center" />
                   </StackPanel>
-                  <Border Style="{StaticResource Line}" />
-                </StackPanel>
-                <DockPanel Margin="14,8">
-                  <Path Style="{StaticResource Icon}" Data="{StaticResource Person}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                  <Border DockPanel.Dock="Right" Width="150" Height="32" CornerRadius="7" BorderThickness="1" Padding="6,0" Margin="12,0,0,0" VerticalAlignment="Center"
-                          Background="{DynamicResource PanelBrush}">
-                    <Border.Style>
-                      <Style TargetType="Border">
-                        <Setter Property="BorderBrush" Value="{DynamicResource MutedTextBrush}" />
+                </CheckBox>
+              </Border>
+
+              <TextBlock Text="Tài khoản" Style="{StaticResource Heading}" />
+              <Border Style="{StaticResource Group}">
+                <StackPanel>
+                  <StackPanel>
+                    <StackPanel.Style>
+                      <Style TargetType="StackPanel">
                         <Style.Triggers>
-                          <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                          <DataTrigger Binding="{Binding Connections}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
                         </Style.Triggers>
                       </Style>
-                    </Border.Style>
-                    <TextBox Text="{Binding Preferences.MyName, UpdateSourceTrigger=PropertyChanged, Delay=400}" MaxLength="60" AutomationProperties.Name="Tên của tôi"
-                             VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0"
-                             Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}">
-                      <TextBox.Template>
-                        <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" /></ControlTemplate>
-                      </TextBox.Template>
-                    </TextBox>
-                  </Border>
-                  <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="Tên của tôi" />
-                    <TextBlock Text="Hiện cạnh tin của bạn ở một số giao diện. Chỉ lưu trên máy này." FontSize="12" TextWrapping="Wrap"
-                               Margin="0,2,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                    </StackPanel.Style>
+                    <!-- Networks are named only after this is clicked. -->
+                    <Button Style="{StaticResource Row}" Command="{Binding Connections.ToggleCommand}" AutomationProperties.Name="Kết nối tài khoản">
+                      <DockPanel>
+                        <Path Style="{StaticResource Icon}" Data="{StaticResource Link}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                        <Path DockPanel.Dock="Right" Data="{StaticResource Chevron}" Stroke="{DynamicResource MutedTextBrush}" Width="16" Height="16" RenderTransformOrigin="0.5,0.5">
+                          <Path.Style>
+                            <Style TargetType="Path" BasedOn="{StaticResource Icon}">
+                              <Style.Triggers>
+                                <DataTrigger Binding="{Binding Connections.IsOpen}" Value="True">
+                                  <Setter Property="RenderTransform"><Setter.Value><RotateTransform Angle="180" /></Setter.Value></Setter>
+                                </DataTrigger>
+                              </Style.Triggers>
+                            </Style>
+                          </Path.Style>
+                        </Path>
+                        <TextBlock Text="Kết nối tài khoản" VerticalAlignment="Center" />
+                      </DockPanel>
+                    </Button>
+                    <StackPanel Margin="12,0,12,12" Visibility="{Binding Connections.IsOpen, Converter={StaticResource Visible}, FallbackValue=Collapsed}">
+                      <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource MutedTextBrush}"
+                                 Text="Mỗi lúc chỉ dùng một tài khoản. Tài khoản kia không hiện chat và không báo tin." />
+                      <ItemsControl ItemsSource="{Binding Connections.Items}" ItemTemplate="{StaticResource Account}" Focusable="False" />
+                      <TextBlock Text="{Binding Connections.Problem}" FontSize="13" Foreground="#D9534F" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock">
+                            <Setter Property="Margin" Value="0,8,0,0" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Connections.Problem}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </StackPanel>
+                    <Border Style="{StaticResource Line}" />
                   </StackPanel>
-                </DockPanel>
-              </StackPanel>
-            </Border>
+                  <DockPanel Margin="14,8">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource Person}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                    <Border DockPanel.Dock="Right" Width="150" Height="32" CornerRadius="7" BorderThickness="1" Padding="6,0" Margin="12,0,0,0" VerticalAlignment="Center"
+                            Background="{DynamicResource PanelBrush}">
+                      <Border.Style>
+                        <Style TargetType="Border">
+                          <Setter Property="BorderBrush" Value="{DynamicResource MutedTextBrush}" />
+                          <Style.Triggers>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></Trigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                      <TextBox Text="{Binding Preferences.MyName, UpdateSourceTrigger=PropertyChanged, Delay=400}" MaxLength="60" AutomationProperties.Name="Tên của tôi"
+                               VerticalContentAlignment="Center" Background="Transparent" BorderThickness="0"
+                               Foreground="{DynamicResource TextBrush}" CaretBrush="{DynamicResource TextBrush}">
+                        <TextBox.Template>
+                          <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" /></ControlTemplate>
+                        </TextBox.Template>
+                      </TextBox>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="Tên của tôi" />
+                      <TextBlock Text="Hiện cạnh tin của bạn ở một số giao diện. Chỉ lưu trên máy này." FontSize="12" TextWrapping="Wrap"
+                                 Margin="0,2,0,0" Foreground="{DynamicResource MutedTextBrush}" />
+                    </StackPanel>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
 
-            <TextBlock Text="Thông báo" Style="{StaticResource Heading}" />
-            <Border Style="{StaticResource Group}">
-              <StackPanel>
-              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Preferences.ShowNotifications}">
-                <StackPanel Orientation="Horizontal">
-                  <Path Style="{StaticResource Icon}" Data="{StaticResource Bell}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                  <TextBlock Text="Hiện thông báo khi có tin mới" VerticalAlignment="Center" />
+              <TextBlock Text="Thông báo" Style="{StaticResource Heading}" />
+              <Border Style="{StaticResource Group}">
+                <StackPanel>
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Preferences.ShowNotifications}">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource Bell}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                    <TextBlock Text="Hiện thông báo khi có tin mới" VerticalAlignment="Center" />
+                  </StackPanel>
+                </CheckBox>
+                <Border Style="{StaticResource Line}" />
+                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Preferences.HideNotificationText}" IsEnabled="{Binding Preferences.ShowNotifications}">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource Hidden}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                    <TextBlock Text="Ẩn tên và nội dung trong thông báo" VerticalAlignment="Center" />
+                  </StackPanel>
+                </CheckBox>
+                <Border Style="{StaticResource Line}" />
+                <Button Style="{StaticResource Row}" Command="{Binding TestNotificationCommand}" IsEnabled="{Binding Preferences.ShowNotifications}"
+                        AutomationProperties.Name="Thử thông báo">
+                  <StackPanel Orientation="Horizontal">
+                    <Path Style="{StaticResource Icon}" Data="{StaticResource Play}" Stroke="{DynamicResource AccentBrush}" Width="18" Height="18" Margin="0,0,12,0" />
+                    <TextBlock Text="Thử thông báo" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                  </StackPanel>
+                </Button>
                 </StackPanel>
-              </CheckBox>
-              <Border Style="{StaticResource Line}" />
-              <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Preferences.HideNotificationText}" IsEnabled="{Binding Preferences.ShowNotifications}">
-                <StackPanel Orientation="Horizontal">
-                  <Path Style="{StaticResource Icon}" Data="{StaticResource Hidden}" Stroke="{DynamicResource MutedTextBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                  <TextBlock Text="Ẩn tên và nội dung trong thông báo" VerticalAlignment="Center" />
-                </StackPanel>
-              </CheckBox>
-              <Border Style="{StaticResource Line}" />
-              <Button Style="{StaticResource Row}" Command="{Binding TestNotificationCommand}" IsEnabled="{Binding Preferences.ShowNotifications}"
-                      AutomationProperties.Name="Thử thông báo">
-                <StackPanel Orientation="Horizontal">
-                  <Path Style="{StaticResource Icon}" Data="{StaticResource Play}" Stroke="{DynamicResource AccentBrush}" Width="18" Height="18" Margin="0,0,12,0" />
-                  <TextBlock Text="Thử thông báo" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
-                </StackPanel>
-              </Button>
-              </StackPanel>
-            </Border>
+              </Border>
 
-            <TextBlock Text="{Binding Preferences.HotKeyText}" TextWrapping="Wrap" FontSize="12" Margin="4,14,4,0"
-                       Foreground="{DynamicResource MutedTextBrush}" />
-            <Button Style="{StaticResource Pill}" Content="Tải lại danh sách giao diện" Command="{Binding Appearance.ReloadCommand}" HorizontalAlignment="Left" />
-          </StackPanel>
-        </ScrollViewer>
+              <TextBlock Text="{Binding Preferences.HotKeyText}" TextWrapping="Wrap" FontSize="12" Margin="4,14,4,0"
+                         Foreground="{DynamicResource MutedTextBrush}" />
+              <Button Style="{StaticResource Pill}" Content="Tải lại danh sách giao diện" Command="{Binding Appearance.ReloadCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
+          </ScrollViewer>
+          <!-- No tooltip: the address names a source network. -->
+          <Button Grid.Row="1" Content="Tác giả" Click="OpenAuthorPage" HorizontalAlignment="Center" Margin="0,6,0,8" Cursor="Hand" FocusVisualStyle="{StaticResource Focus}">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border Background="Transparent" Padding="10,4">
+                  <TextBlock x:Name="Label" Text="{TemplateBinding Content}" FontSize="13" Foreground="{DynamicResource AccentBrush}" />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Label" Property="TextDecorations" Value="Underline" /></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+        </Grid>
       </DockPanel>
     </Border>
   </Grid>

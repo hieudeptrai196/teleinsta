@@ -1,0 +1,88 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary x:Key="Light">
+    <ImageBrush x:Key="ChatBackground" TileMode="Tile" Stretch="Fill" Viewport="0,0,480,480" ViewportUnits="Absolute"><ImageBrush.ImageSource><BitmapImage UriSource="assets/wallpaper-light.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+    <Visibility x:Key="ShowOnLight">Visible</Visibility>
+    <Visibility x:Key="ShowOnDark">Collapsed</Visibility>
+    <SolidColorBrush x:Key="AccentBrush" Color="#1DAA61" />
+    <SolidColorBrush x:Key="MeBrush" Color="#8696A0" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextBrush" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#5F6368" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#E4E1DD" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#F6F4F5" />
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#14000000" />
+    <SolidColorBrush x:Key="CaptionHoverBrush" Color="#14000000" />
+    <SolidColorBrush x:Key="RailBrush" Color="#F6F5F3" />
+    <SolidColorBrush x:Key="RailSelectedBrush" Color="#E9E6E1" />
+    <SolidColorBrush x:Key="ListHoverBrush" Color="#F6F5F3" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#F0EEEC" />
+    <SolidColorBrush x:Key="SearchBrush" Color="#F6F4F5" />
+    <SolidColorBrush x:Key="ChipBrush" Color="#DCFED9" />
+    <SolidColorBrush x:Key="ChipTextBrush" Color="#15603E" />
+    <SolidColorBrush x:Key="ChipEdgeBrush" Color="#D8D5D1" />
+    <SolidColorBrush x:Key="BadgeBrush" Color="#1B8755" />
+    <SolidColorBrush x:Key="BadgeTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="MutedBadgeBrush" Color="#7D8589" />
+    <SolidColorBrush x:Key="UnreadTextBrush" Color="#1B8755" />
+    <SolidColorBrush x:Key="SeenBrush" Color="#1E9BD7" />
+    <SolidColorBrush x:Key="TimeBrush" Color="#667074" />
+    <SolidColorBrush x:Key="InBubbleBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="OutBubbleBrush" Color="#D9FDD3" />
+    <SolidColorBrush x:Key="ShadowBrush" Color="#1F0B141A" />
+    <SolidColorBrush x:Key="QuoteBrush" Color="#0D000000" />
+    <SolidColorBrush x:Key="ReactionBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ReactionEdgeBrush" Color="#E4E1DD" />
+    <SolidColorBrush x:Key="DatePillBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="PhotoTimeBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="LinkBrush" Color="#027EB5" />
+    <SolidColorBrush x:Key="WaveBrush" Color="#5F6368" />
+    <SolidColorBrush x:Key="IconBrush" Color="#3B4145" />
+    <SolidColorBrush x:Key="InputBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="InputEdgeBrush" Color="#0F000000" />
+    <SolidColorBrush x:Key="ScrollBrush" Color="#665F6368" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#C62839" />
+  </ResourceDictionary>
+  <ResourceDictionary x:Key="Dark">
+    <ImageBrush x:Key="ChatBackground" TileMode="Tile" Stretch="Fill" Viewport="0,0,480,480" ViewportUnits="Absolute"><ImageBrush.ImageSource><BitmapImage UriSource="assets/wallpaper-dark.png" CacheOption="OnLoad" /></ImageBrush.ImageSource></ImageBrush>
+    <Visibility x:Key="ShowOnLight">Collapsed</Visibility>
+    <Visibility x:Key="ShowOnDark">Visible</Visibility>
+    <SolidColorBrush x:Key="AccentBrush" Color="#21C063" />
+    <SolidColorBrush x:Key="MeBrush" Color="#5B6569" />
+    <SolidColorBrush x:Key="PanelBrush" Color="#161717" />
+    <SolidColorBrush x:Key="TextBrush" Color="#FAFAFA" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#A8ABAB" />
+    <SolidColorBrush x:Key="DividerBrush" Color="#2B2D2D" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#2E2F2F" />
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="CaptionHoverBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="RailBrush" Color="#1D1F1F" />
+    <SolidColorBrush x:Key="RailSelectedBrush" Color="#333636" />
+    <SolidColorBrush x:Key="ListHoverBrush" Color="#232525" />
+    <SolidColorBrush x:Key="SelectedBrush" Color="#2E2F2F" />
+    <SolidColorBrush x:Key="SearchBrush" Color="#2E2F2F" />
+    <SolidColorBrush x:Key="ChipBrush" Color="#103529" />
+    <SolidColorBrush x:Key="ChipTextBrush" Color="#D9FDD3" />
+    <SolidColorBrush x:Key="ChipEdgeBrush" Color="#3F4242" />
+    <SolidColorBrush x:Key="BadgeBrush" Color="#21C063" />
+    <SolidColorBrush x:Key="BadgeTextBrush" Color="#0A0A0A" />
+    <SolidColorBrush x:Key="MutedBadgeBrush" Color="#8A8F8F" />
+    <SolidColorBrush x:Key="UnreadTextBrush" Color="#21C063" />
+    <SolidColorBrush x:Key="SeenBrush" Color="#53BDEB" />
+    <SolidColorBrush x:Key="TimeBrush" Color="#A9B6B0" />
+    <SolidColorBrush x:Key="InBubbleBrush" Color="#242626" />
+    <SolidColorBrush x:Key="OutBubbleBrush" Color="#144D37" />
+    <SolidColorBrush x:Key="ShadowBrush" Color="#33000000" />
+    <SolidColorBrush x:Key="QuoteBrush" Color="#33000000" />
+    <SolidColorBrush x:Key="ReactionBrush" Color="#242626" />
+    <SolidColorBrush x:Key="ReactionEdgeBrush" Color="#161717" />
+    <SolidColorBrush x:Key="DatePillBrush" Color="#242626" />
+    <SolidColorBrush x:Key="PhotoTimeBrush" Color="#80000000" />
+    <SolidColorBrush x:Key="LinkBrush" Color="#53BDEB" />
+    <SolidColorBrush x:Key="WaveBrush" Color="#A8ABAB" />
+    <SolidColorBrush x:Key="IconBrush" Color="#D5D8D8" />
+    <SolidColorBrush x:Key="InputBrush" Color="#242626" />
+    <SolidColorBrush x:Key="InputEdgeBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="ScrollBrush" Color="#66A8ABAB" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FF8A93" />
+  </ResourceDictionary>
+</ResourceDictionary>

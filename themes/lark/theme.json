@@ -1,0 +1,8 @@
+{
+  "id": "lark",
+  "name": "Lark",
+  "contractVersion": 1,
+  "windowTitle": "Lark",
+  "icon": "assets/app.ico",
+  "notificationStyle": "lark"
+}

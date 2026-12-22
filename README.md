@@ -1,6 +1,6 @@
 # Teleinsta
 
-App Windows cá nhân để nhắn tin Messenger và Instagram với giao diện thay đổi được (Zalo, Telegram, Slack, Microsoft Teams và thêm sau).
+App Windows cá nhân để nhắn tin Messenger và Instagram với giao diện thay đổi được (Zalo, Telegram, Slack, Microsoft Teams, Lark, WhatsApp và thêm sau).
 
 Trạng thái: nhận và gửi tin, thông báo, khay hệ thống và bộ cài đã xong; gửi và nhận với tài khoản thật chưa được xác nhận.
 
@@ -39,4 +39,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1
 
 Thư mục `connector/` dùng giấy phép AGPL-3.0. Chỉ dùng cá nhân, không phát hành: giao diện mô phỏng tên và hình ảnh của app khác.
 
-Icon và hình nền trong `themes/telegram/assets/` lấy từ Telegram Desktop (GPL-3.0). Font Open Sans trong đó lấy từ bản đi kèm Telegram Desktop. Icon của giao diện Zalo là hình tự vẽ lại; `app.ico` của cả hai là biểu tượng của app gốc. Icon của giao diện Slack và Teams, kể cả `app.ico`, là hình tự vẽ lại.
+Icon và hình nền trong `themes/telegram/assets/` lấy từ Telegram Desktop (GPL-3.0). Font Open Sans trong đó lấy từ bản đi kèm Telegram Desktop. Icon của giao diện Zalo là hình tự vẽ lại; `app.ico` của cả hai là biểu tượng của app gốc. Icon của giao diện Slack, Teams, Lark và WhatsApp, kể cả `app.ico`, và hình nền của WhatsApp là hình tự vẽ lại.

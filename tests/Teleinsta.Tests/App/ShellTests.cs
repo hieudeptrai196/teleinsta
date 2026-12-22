@@ -13,7 +13,7 @@ using Teleinsta.Providers.Link;
 
 namespace Teleinsta.Tests.App;
 
-/// <summary>Themes that split the chat list into sections, shown in a real window off screen.</summary>
+/// <summary>Themes with their own chat list, shown in a real window off screen.</summary>
 // The emoji library keeps shared lists, so only one test at a time may draw.
 [Collection("Drawing")]
 public class ShellTests
@@ -24,8 +24,10 @@ public class ShellTests
         new($"c{i}", $"Chat {i}", new ChatNetwork("n", "N"), isGroup, _now.AddMinutes(minute), IsPinned: isPinned);
 
     [Theory]
+    [InlineData("lark", "c0 c1 c2 c3", "c0 c3 c1 c2", "c2 c0 c3 c1")]
     [InlineData("slack", "c1 c3 c0 c2", "c3 c1 c0 c2", "c3 c1 c2 c0")]
     [InlineData("teams", "c0 c1 c2 c3", "c0 c3 c1 c2", "c2 c0 c3 c1")]
+    [InlineData("whatsapp", "c0 c1 c2 c3", "c0 c3 c1 c2", "c2 c0 c3 c1")]
     public Task Sections_WhenChatsMove_KeepNewestFirst(string theme, string atStart, string afterNews, string afterPin) => RunAsync(async () =>
     {
         var provider = new Provider([Make(0, false, -1, true), Make(1, true, -2), Make(2, false, -3), Make(3, true, -4)]);
@@ -35,17 +37,19 @@ public class ShellTests
         string Order() => string.Join(' ', list.Items.Cast<ChatViewModel>().Select(c => c.Id));
         Assert.Equal(atStart, Order());
         provider.Publish(new ChatUpserted(Make(3, true, 5)));
-        await SettleAsync(window);
+        await SettleAsync(window, () => Order() == afterNews);
         Assert.Equal(afterNews, Order());
         provider.Publish(new ChatUpserted(Make(2, false, 6, true)));
-        await SettleAsync(window);
+        await SettleAsync(window, () => Order() == afterPin);
         Assert.Equal(afterPin, Order());
         window.Close();
     });
 
     [Theory]
+    [InlineData("lark")]
     [InlineData("slack")]
     [InlineData("teams")]
+    [InlineData("whatsapp")]
     public Task Sections_WithManyChats_OnlyBuildVisibleRows(string theme) => RunAsync(async () =>
     {
         using var main = await StartAsync(new Provider([.. Enumerable.Range(0, 600).Select(i => Make(i, i % 3 == 0, -i))]));
@@ -56,8 +60,10 @@ public class ShellTests
     });
 
     [Theory]
+    [InlineData("lark")]
     [InlineData("slack")]
     [InlineData("teams")]
+    [InlineData("whatsapp")]
     public Task ClickOnRow_OpensThatChat(string theme) => RunAsync(async () =>
     {
         using var main = await StartAsync(new Provider([Make(0, false, -1), Make(1, true, -2)]));
@@ -104,13 +110,17 @@ public class ShellTests
         string[] Texts() => [.. Find<TextBlock>(window).Where(t => t.IsVisible).Select(t => t.Text)];
         string[] Stops() => [.. Find<Control>(window).Where(c => c is { IsVisible: true, Focusable: true, IsTabStop: true }).Select(c => c.GetType().Name)];
         Assert.DoesNotContain(Texts(), t => t.Contains("Mạng", StringComparison.Ordinal));
-        Assert.Equal(["Button", "CheckBox", "Button", "TextBox", "CheckBox", "CheckBox", "Button", "Button"], Stops());
+        Assert.Equal(["Button", "CheckBox", "Button", "TextBox", "CheckBox", "CheckBox", "Button", "Button", "Button"], Stops());
+        // The author link must not show where it leads.
+        var author = Find<Button>(window).Single(b => b.Content is "Tác giả");
+        Assert.Null(author.ToolTip);
+        Assert.DoesNotContain(Texts(), t => t.Contains("://", StringComparison.Ordinal));
 
         connections.ToggleCommand.Execute(null);
         await SettleAsync(window);
         Assert.Contains("Mạng Một", Texts());
         Assert.Contains("Mạng Hai", Texts());
-        Assert.Equal(8 + 3, Stops().Length); // Restore and disconnect for the first, connect for the second.
+        Assert.Equal(9 + 3, Stops().Length); // Restore and disconnect for the first, connect for the second.
         window.Close();
     });
 
@@ -180,9 +190,14 @@ public class ShellTests
         return window;
     }
 
-    /// <summary>Lets the view model and the list catch up.</summary>
-    private static async Task SettleAsync(Window window)
+    /// <summary>Lets the view model and the list catch up. Published events arrive from another thread, so give those a condition to wait for.</summary>
+    private static async Task SettleAsync(Window window, Func<bool>? arrived = null)
     {
+        for (var i = 0; i < 250 && arrived?.Invoke() == false; i++)
+        {
+            await Task.Delay(20);
+        }
+
         for (var i = 0; i < 3; i++)
         {
             await window.Dispatcher.InvokeAsync(window.UpdateLayout, DispatcherPriority.ContextIdle);
