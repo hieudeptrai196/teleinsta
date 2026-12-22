@@ -1,0 +1,54 @@
+<!-- Drawn on a 24 by 24 square. The key is the network's id; a network without a logo here shows its first letter. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <DrawingImage x:Key="messenger">
+    <DrawingImage.Drawing>
+      <DrawingGroup>
+        <!-- White behind the bolt, which is a hole in the bubble. -->
+        <GeometryDrawing Brush="White">
+          <GeometryDrawing.Geometry><EllipseGeometry Center="12,12" RadiusX="9" RadiusY="7" /></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M0.001,11.639 C0.001,4.949 5.241,0 12.001,0 S24,4.95 24,11.639 C24,18.328 18.76,23.277 12,23.277 C10.79,23.277 9.62,23.117 8.53,22.817 A0.96,0.96 0 0 0 7.89,22.867 L5.5,23.917 A0.96,0.96 0 0 1 4.15,23.067 L4.08,20.927 A0.97,0.97 0 0 0 3.76,20.247 A11.39,11.389 0 0 1 0.002,11.64 Z M8.322,9.45 L4.802,15.05 C4.452,15.58 5.122,16.189 5.622,15.8 L9.412,12.93 C9.672,12.73 10.012,12.73 10.282,12.93 L13.082,15.03 C13.922,15.66 15.122,15.43 15.682,14.55 L19.202,8.95 C19.552,8.42 18.882,7.82 18.382,8.2 L14.592,11.07 C14.342,11.27 13.992,11.27 13.732,11.07 L10.932,8.97 A1.8,1.8 0 0 0 8.322,9.45 Z">
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="0.19,0.99" GradientOrigin="0.19,0.99" RadiusX="1.09" RadiusY="1.09">
+              <GradientStop Offset="0" Color="#0099FF" />
+              <GradientStop Offset="0.61" Color="#A033FF" />
+              <GradientStop Offset="0.93" Color="#FF5280" />
+              <GradientStop Offset="1" Color="#FF7061" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+  <DrawingImage x:Key="instagram">
+    <DrawingImage.Drawing>
+      <DrawingGroup>
+        <GeometryDrawing>
+          <GeometryDrawing.Brush>
+            <RadialGradientBrush Center="0.27,1.08" GradientOrigin="0.27,1.08" RadiusX="1.05" RadiusY="1.05">
+              <GradientStop Offset="0" Color="#FFDD55" />
+              <GradientStop Offset="0.12" Color="#FFDD55" />
+              <GradientStop Offset="0.5" Color="#FF543E" />
+              <GradientStop Offset="0.78" Color="#C837AB" />
+              <GradientStop Offset="1" Color="#7A3FE0" />
+            </RadialGradientBrush>
+          </GeometryDrawing.Brush>
+          <GeometryDrawing.Geometry><RectangleGeometry Rect="0,0,24,24" RadiusX="6" RadiusY="6" /></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing>
+          <GeometryDrawing.Pen><Pen Brush="White" Thickness="1.7" /></GeometryDrawing.Pen>
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <RectangleGeometry Rect="4.2,4.2,15.6,15.6" RadiusX="4.4" RadiusY="4.4" />
+              <EllipseGeometry Center="12,12" RadiusX="3.7" RadiusY="3.7" />
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="White">
+          <GeometryDrawing.Geometry><EllipseGeometry Center="16.5,7.5" RadiusX="1.05" RadiusY="1.05" /></GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage.Drawing>
+  </DrawingImage>
+</ResourceDictionary>

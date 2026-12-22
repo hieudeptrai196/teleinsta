@@ -8,6 +8,7 @@
     <BooleanToVisibilityConverter x:Key="Visible" />
     <c:IconConverter x:Key="ThemeIcon" Width="64" />
     <c:LocalImageConverter x:Key="Avatar" DecodeWidth="96" />
+    <c:NetworkLogoConverter x:Key="Logo" />
 
     <!-- Icons are drawn on a 24 by 24 square; the first point only keeps that size. -->
     <Geometry x:Key="Close">M0,0 M24,24 M5,5 L19,19 M19,5 L5,19</Geometry>
@@ -180,10 +181,11 @@
         <StackPanel>
           <DockPanel>
             <Grid Width="40" Height="40" VerticalAlignment="Center">
-              <Ellipse Fill="{DynamicResource AccentBrush}" />
-              <TextBlock Text="{Binding Initial}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+              <Ellipse x:Name="Disc" Fill="{DynamicResource AccentBrush}" Visibility="Hidden" />
+              <TextBlock x:Name="Letter" Visibility="Hidden" Text="{Binding Initial}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
                          Foreground="{DynamicResource PanelBrush}" />
-              <Ellipse><Ellipse.Fill><ImageBrush Stretch="UniformToFill" ImageSource="{Binding AvatarPath, Converter={StaticResource Avatar}}" /></Ellipse.Fill></Ellipse>
+              <Image x:Name="Logo" Source="{Binding Network.Id, Converter={StaticResource Logo}}" Visibility="Collapsed" />
+              <Ellipse x:Name="Picture"><Ellipse.Fill><ImageBrush Stretch="UniformToFill" ImageSource="{Binding AvatarPath, Converter={StaticResource Avatar}}" /></Ellipse.Fill></Ellipse>
             </Grid>
             <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -210,7 +212,26 @@
         </StackPanel>
       </Border>
       <DataTemplate.Triggers>
-        <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" /></DataTrigger>
+        <Trigger SourceName="Logo" Property="Source" Value="{x:Null}">
+          <Setter TargetName="Disc" Property="Visibility" Value="Visible" />
+          <Setter TargetName="Letter" Property="Visibility" Value="Visible" />
+        </Trigger>
+        <!-- My own picture, once there is one, says more than the logo. -->
+        <DataTrigger Binding="{Binding AvatarPath}" Value="{x:Null}">
+          <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
+          <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+        <DataTrigger Binding="{Binding IsSignedIn}" Value="False">
+          <Setter TargetName="Logo" Property="Visibility" Value="Visible" />
+          <Setter TargetName="Picture" Property="Visibility" Value="Collapsed" />
+        </DataTrigger>
+        <MultiDataTrigger>
+          <MultiDataTrigger.Conditions>
+            <Condition Binding="{Binding IsActive}" Value="True" />
+            <Condition Binding="{Binding IsSignedIn}" Value="True" />
+          </MultiDataTrigger.Conditions>
+          <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </MultiDataTrigger>
         <DataTrigger Binding="{Binding IsWorking}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="#31A24C" /></DataTrigger>
         <DataTrigger Binding="{Binding HasProblem}" Value="True"><Setter TargetName="Dot" Property="Fill" Value="#D9534F" /></DataTrigger>
       </DataTemplate.Triggers>

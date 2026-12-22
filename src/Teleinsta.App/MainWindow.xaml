@@ -13,7 +13,18 @@
     <BooleanToVisibilityConverter x:Key="Visible" />
   </Window.Resources>
   <Grid x:Name="Root" Background="{DynamicResource PanelBrush}">
-    <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource ShellTemplate}" Focusable="False" />
+    <ContentControl Content="{Binding}" ContentTemplate="{DynamicResource ShellTemplate}" Focusable="False">
+      <ContentControl.Style>
+        <Style TargetType="ContentControl">
+          <Style.Triggers>
+            <DataTrigger Binding="{Binding Connections.IsSignedOut}" Value="True">
+              <Setter Property="Visibility" Value="Collapsed" />
+            </DataTrigger>
+          </Style.Triggers>
+        </Style>
+      </ContentControl.Style>
+    </ContentControl>
+    <app:SignInPanel Visibility="{Binding Connections.IsSignedOut, Converter={StaticResource Visible}, FallbackValue=Collapsed}" />
     <app:SettingsPanel Visibility="{Binding IsSettingsOpen, Converter={StaticResource Visible}}" />
     <Border VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="24" Padding="16,10" CornerRadius="8" Background="#E6323232">
       <Border.Style>

@@ -87,7 +87,7 @@ public sealed class ConnectionViewModel(LinkNetwork network) : ObservableObject
     };
 }
 
-/// <summary>The accounts screen. It is the only place that names the networks without being pointed at.</summary>
+/// <summary>The accounts screen and the sign-in screen. They are the only places that name the networks without being pointed at.</summary>
 public sealed class ConnectionsViewModel : ObservableObject
 {
     private readonly LinkProvider _link;
@@ -141,11 +141,11 @@ public sealed class ConnectionsViewModel : ObservableObject
         link.ProfileChanged += profile => OnUiThread(() => Apply(profile));
     }
 
-    /// <summary>The first account was connected, so invented chats can go.</summary>
-    public event Action? Connected;
-
     /// <summary>An account stopped working until the user signs in again.</summary>
     public event Action? SignInNeeded;
+
+    /// <summary>No account is connected, so there is nothing to show but the ways to sign in.</summary>
+    public bool IsSignedOut => Items.All(i => !i.IsSignedIn);
 
     /// <summary>My picture in the network that is used.</summary>
     public string? MyAvatarPath => Items.FirstOrDefault(i => i is { IsActive: true, IsSignedIn: true })?.AvatarPath;
@@ -244,7 +244,6 @@ public sealed class ConnectionsViewModel : ObservableObject
         await RefreshAsync();
         if (item.IsSignedIn)
         {
-            Connected?.Invoke();
             await UseAsync(item);
         }
     }
@@ -275,6 +274,7 @@ public sealed class ConnectionsViewModel : ObservableObject
             }
         }
 
+        Raise(nameof(IsSignedOut));
         Raise(nameof(MyAvatarPath));
     }
 

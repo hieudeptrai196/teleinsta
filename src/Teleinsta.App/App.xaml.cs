@@ -74,10 +74,8 @@ public partial class App : Application
 
         // Add another connector here to bring in networks the existing one cannot reach.
         var providers = new Dictionary<string, IChatProvider>();
-        var fake = new FakeProvider(TimeProvider.System, TimeSpan.FromMilliseconds(500));
         ConnectionsViewModel? connections = null;
         string? problem = null;
-        var hasAccount = false;
         if (useLink)
         {
             await SignInWindow.DeleteLeftoversAsync();
@@ -85,7 +83,6 @@ public partial class App : Application
             if (_link is { } link)
             {
                 var networks = await link.GetNetworksAsync(CancellationToken.None);
-                hasAccount = networks.Any(n => n.SignedIn);
                 providers["link"] = link;
                 connections = new ConnectionsViewModel(
                     link, networks,
@@ -94,24 +91,23 @@ public partial class App : Application
                     settings.Network,
                     id => preferences.Update(s => s with { Network = id }),
                     network => new SignInWindow(link, network, restore: true) { Owner = window }.ShowUntilClosedAsync());
-                connections.Connected += fake.Clear;
             }
         }
 
 #if DEBUG
-        if (shot is { Accounts: true } or { Notice: true })
+        if (shot is not null)
+        {
+            providers["fake"] = new FakeProvider(TimeProvider.System, TimeSpan.FromMilliseconds(500));
+        }
+
+        if (shot is { Accounts: true } or { Notice: true } or { SignIn: true })
         {
             connections = new ConnectionsViewModel(
                 new LinkProvider(() => throw new NotSupportedException(), "", "", TimeProvider.System),
-                [new LinkNetwork("messenger", "Messenger", true, History: "skipped"), new LinkNetwork("instagram", "Instagram", true)],
+                [new LinkNetwork("messenger", "Messenger", !shot.SignIn, History: "skipped"), new LinkNetwork("instagram", "Instagram", false)],
                 _ => Task.CompletedTask, _ => false);
         }
 #endif
-        if (!hasAccount)
-        {
-            providers["fake"] = fake;
-        }
-
         _main = new MainViewModel(new CompositeProvider(providers), TimeProvider.System, appearance, new WindowsFiles(), connections, preferences) { Notice = problem };
         window.DataContext = _main;
 #if DEBUG

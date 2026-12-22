@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Teleinsta.App;
+using Teleinsta.App.Controls;
 using Teleinsta.App.Themes;
 using Teleinsta.App.ViewModels;
 using Teleinsta.Core;
@@ -122,6 +123,50 @@ public class ShellTests
         Assert.Contains("Mạng Hai", Texts());
         Assert.Equal(9 + 3, Stops().Length); // Restore and disconnect for the first, connect for the second.
         window.Close();
+    });
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public Task MainWindow_ShowsEitherSignInOrChats(bool signedIn) => RunAsync(async () =>
+    {
+        await using var link = new LinkProvider(() => throw new NotSupportedException(), "", "", TimeProvider.System);
+        var connections = new ConnectionsViewModel(
+            link, [new LinkNetwork("one", "Mạng Một", signedIn), new LinkNetwork("two", "Mạng Hai", false)], _ => Task.CompletedTask, _ => false);
+        using var main = await StartAsync(new Provider([Make(0, false, -1)]), connections);
+        var package = ThemeCatalog.Scan(Path.Combine(AppContext.BaseDirectory, "themes")).Packages.Single(p => p.Id == "zalo");
+        var window = new MainWindow
+        {
+            Resources = { MergedDictionaries = { ThemeLoader.Load(package, false) } },
+            DataContext = main,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -20000,
+            Top = -20000,
+            ShowActivated = false,
+            ShowInTaskbar = false,
+        };
+        window.Show();
+        await SettleAsync(window);
+        var signIn = Find<Button>(window).Where(b => b.IsVisible && b.Command == connections.ConnectCommand).ToList();
+        Assert.Equal(signedIn ? 0 : 2, signIn.Count);
+        Assert.Equal(signedIn, Find<ListBoxItem>(window).Any(i => i.IsVisible));
+        if (!signedIn)
+        {
+            Assert.Same(connections.Items[1], signIn[1].CommandParameter);
+            Assert.Contains(Find<Button>(window), b => b.IsVisible && b.Command == SystemCommands.CloseWindowCommand);
+        }
+
+        window.Close();
+    });
+
+    [Fact]
+    public Task NetworkLogos_ExistForKnownNetworks_AndOthersFallBackToALetter() => RunAsync(() =>
+    {
+        object? Logo(string id) => new NetworkLogoConverter().Convert(id, typeof(ImageSource), null, System.Globalization.CultureInfo.InvariantCulture);
+        Assert.IsAssignableFrom<ImageSource>(Logo("messenger"));
+        Assert.IsAssignableFrom<ImageSource>(Logo("instagram"));
+        Assert.Null(Logo("one"));
+        return Task.CompletedTask;
     });
 
     /// <summary>Windows need a thread with a dispatcher.</summary>

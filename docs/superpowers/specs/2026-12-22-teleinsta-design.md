@@ -91,6 +91,7 @@ Có sáu gói: `zalo`, `telegram`, `slack`, `teams`, `lark`, `whatsapp`. Kế ho
 - Nguồn chat chỉ hiện khi rê chuột vào tên. *(đề xuất)*
 - Reels và story được chia sẻ hiện thành thẻ chung, không logo, không tự hiện tên miền.
 - Shortcut và bộ cài tên là "Tin nhắn". *(đề xuất)*
+- Màn hình kết nối và màn đăng nhập hiện tên và logo của mạng khi chưa đăng nhập.
 - Màn hình kết nối và cửa sổ đăng nhập hiện trang web thật của mạng, nên chỉ mở khi không có ai nhìn. Đây là ngoại lệ đã biết.
 
 ## 6. Tính năng bản đầu
@@ -109,6 +110,7 @@ Có sáu gói: `zalo`, `telegram`, `slack`, `teams`, `lark`, `whatsapp`. Kế ho
 ## 7. Kết nối và xử lý lỗi
 
 **Đăng nhập**
+- Chưa kết nối tài khoản nào (lần đầu mở, hoặc vừa ngắt tài khoản cuối): app chỉ hiện màn đăng nhập với tên và logo các mạng, không hiện dữ liệu giả. Kết nối xong thì vào giao diện chat.
 - Người dùng tự đăng nhập trên trang thật trong cửa sổ WebView2, kể cả mã 2 lớp và captcha. App không đọc hay lưu mật khẩu.
 - App chỉ lấy các cookie phiên mà bộ kết nối yêu cầu, sau khi đăng nhập xong. Dữ liệu trình duyệt của cửa sổ này bị xóa ngay sau đó.
 - Mã PIN khôi phục lịch sử mã hóa (nếu có) do người dùng tự nhập, có thể bỏ qua, không được lưu.

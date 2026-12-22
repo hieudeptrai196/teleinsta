@@ -65,6 +65,12 @@ public sealed class MainViewModel : ObservableObject, IDisposable
                 {
                     Notice = problem;
                 }
+
+                // The sign-in screen takes over.
+                if (e.PropertyName == nameof(connections.IsSignedOut) && connections.IsSignedOut)
+                {
+                    IsSettingsOpen = false;
+                }
             };
             _myAvatarPath = connections.MyAvatarPath;
             connections.PropertyChanged += (_, e) => MyAvatarPath = e.PropertyName == nameof(connections.MyAvatarPath) ? connections.MyAvatarPath : MyAvatarPath;

@@ -128,6 +128,39 @@ public sealed class ConnectionTests : IAsyncDisposable
     });
 
     [Fact]
+    public Task WithoutAnyAccount_SignInIsAskedForUntilOneIsConnected() => OneThread.RunAsync(async () =>
+    {
+        const string NoneSignedIn = """[{"id":"one","name":"Mạng Một","signedIn":false},{"id":"two","name":"Mạng Hai","signedIn":false}]""";
+        _script.Results["networks"] = NoneSignedIn;
+        _script.Results["chats"] = ChatsOfBoth;
+        await _link.StartAsync(_timeout);
+        var connections = new ConnectionsViewModel(_link, await _link.GetNetworksAsync(_timeout), _ => Task.CompletedTask, _ => true);
+        using var main = CreateMain(_link, connections);
+        await main.StartAsync();
+        var changes = 0;
+        connections.PropertyChanged += (_, e) => changes += e.PropertyName == nameof(connections.IsSignedOut) ? 1 : 0;
+        Assert.True(connections.IsSignedOut);
+
+        // The sign-in window was closed without signing in.
+        connections.ConnectCommand.Execute(connections.Items[1]);
+        await UntilAsync(() => connections.ConnectCommand.CanExecute(connections.Items[1]));
+        Assert.True(connections.IsSignedOut);
+
+        _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":false},{"id":"two","name":"Mạng Hai","signedIn":true}]""";
+        connections.ConnectCommand.Execute(connections.Items[1]);
+        await UntilAsync(() => main.Chats is [{ Title: "Bình" }]);
+        Assert.False(connections.IsSignedOut);
+        Assert.True(changes > 0);
+
+        // Leaving the last account asks again, without the settings in the way.
+        main.IsSettingsOpen = true;
+        _script.Results["networks"] = NoneSignedIn;
+        connections.DisconnectCommand.Execute(connections.Items[1]);
+        await UntilAsync(() => connections.IsSignedOut);
+        await UntilAsync(() => !main.IsSettingsOpen);
+    });
+
+    [Fact]
     public Task ANewlyConnectedNetwork_IsUsedAtOnce() => OneThread.RunAsync(async () =>
     {
         _script.Results["networks"] = """[{"id":"one","name":"Mạng Một","signedIn":true},{"id":"two","name":"Mạng Hai","signedIn":false}]""";
